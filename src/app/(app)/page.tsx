@@ -16,140 +16,205 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Wrench, PackageX, DollarSign, ArrowUpRight, BarChart3 } from "lucide-react";
-import { initialRepairTickets, products } from "@/lib/data";
+import { Wrench, PackageX, DollarSign, ArrowUpRight, BarChart3, Target, Edit } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState, useContext } from "react";
 import { CurrencyContext } from "@/context/currency-context";
+import { RepairsContext } from "@/context/repairs-context";
+import { SettingsContext } from "@/context/settings-context";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogTrigger,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
 
 export default function DashboardPage() {
-    const [monthlySales, setMonthlySales] = useState(0);
-    const { currency } = useContext(CurrencyContext);
+    const { currencySymbol } = useContext(CurrencyContext);
+    const { tickets } = useContext(RepairsContext);
+    const { dailyGoal, setDailyGoal } = useContext(SettingsContext);
+    const [isGoalDialogOpen, setIsGoalDialogOpen] = useState(false);
+    const [newGoal, setNewGoal] = useState(dailyGoal.toString());
+    const { toast } = useToast();
 
-    useEffect(() => {
-        // Simulate fetching last month's sales data
-        setMonthlySales(Math.floor(Math.random() * 5000) + 2500);
-    }, []);
+    const activeRepairs = tickets.filter(
+        (t) => t.status === "En Progreso" || t.status === "En Revisión" || t.status === "En reparación"
+    ).length;
+    
+    const today = new Date().toISOString().split('T')[0];
+    const todaysTickets = tickets.filter(t => t.createdAt === today);
 
-  const activeRepairs = initialRepairTickets.filter(
-    (t) => t.status === "En Progreso"
-  ).length;
-  const lowStockItems = products.filter((p) => p.stock < 10).length;
+    const dailySales = todaysTickets.reduce((acc, ticket) => {
+         if (ticket.paymentStatus === 'PAGADO') {
+            return acc + ticket.repairCost;
+        }
+        return acc;
+    }, 0);
 
-  return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <h1 className="font-headline text-3xl font-bold">Inicio</h1>
-        <p className="text-muted-foreground">
-          Un resumen de la actividad de tu taller de reparación.
-        </p>
-      </div>
+    const totalIncome = tickets.reduce((acc, ticket) => {
+        if(ticket.paymentStatus === 'PAGADO') return acc + ticket.repairCost;
+        if(ticket.paymentStatus === 'ABONADO' && ticket.depositAmount) return acc + ticket.depositAmount;
+        return acc;
+    }, 0)
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="lg:col-span-1">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Ventas del Mes</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{currency}{monthlySales.toLocaleString('es-ES', {minimumFractionDigits: 2})}</div>
-            <p className="text-xs text-muted-foreground">
-              Ventas generadas en el último mes
+    const handleSaveGoal = () => {
+        const goal = parseFloat(newGoal);
+        if(!isNaN(goal) && goal >= 0) {
+            setDailyGoal(goal);
+            toast({
+                title: "Éxito",
+                description: "Meta diaria actualizada.",
+            });
+            setIsGoalDialogOpen(false);
+        } else {
+            toast({
+                title: "Error",
+                description: "Por favor, introduce un número válido.",
+                variant: "destructive",
+            });
+        }
+    }
+
+    return (
+        <div className="flex flex-col gap-8">
+        <div>
+            <h1 className="font-headline text-3xl font-bold">Inicio</h1>
+            <p className="text-muted-foreground">
+            Un resumen de la actividad de tu taller de reparación.
             </p>
-          </CardContent>
-        </Card>
-        <Card className="lg:col-span-1">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Reparaciones Activas</CardTitle>
-            <Wrench className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{activeRepairs}</div>
-            <p className="text-xs text-muted-foreground">Tickets actualmente en progreso</p>
-          </CardContent>
-        </Card>
-        <Card className="lg:col-span-1">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Items con Bajo Stock
-            </CardTitle>
-            <PackageX className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{lowStockItems}</div>
-            <p className="text-xs text-muted-foreground">
-              Menos de 10 unidades restantes
-            </p>
-          </CardContent>
-        </Card>
-        <Card className="lg:col-span-1 flex flex-col justify-center items-center">
-            <CardContent className="text-center">
-                <Link href="/reports" passHref>
-                    <Button variant="outline" size="lg" className="h-24 w-48 flex-col gap-2">
-                        <BarChart3 className="h-8 w-8" />
-                        <span className="text-base">Rendimiento de Ventas</span>
-                    </Button>
-                </Link>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Ventas del Día</CardTitle>
+                <DollarSign className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{currencySymbol}{dailySales.toLocaleString('es-ES', {minimumFractionDigits: 2})}</div>
+                <p className="text-xs text-muted-foreground">
+                Ventas de órdenes pagadas hoy
+                </p>
             </CardContent>
-        </Card>
-      </div>
+            </Card>
+            <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Reparaciones Activas</CardTitle>
+                <Wrench className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{activeRepairs}</div>
+                <p className="text-xs text-muted-foreground">Tickets actualmente en progreso o revisión</p>
+            </CardContent>
+            </Card>
+            <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Ingresado</CardTitle>
+                <DollarSign className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{currencySymbol}{totalIncome.toLocaleString('es-ES', {minimumFractionDigits: 2})}</div>
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span>Meta: {currencySymbol}{dailyGoal.toLocaleString('es-ES', {minimumFractionDigits: 2})}</span>
+                     <Dialog open={isGoalDialogOpen} onOpenChange={setIsGoalDialogOpen}>
+                        <DialogTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-5 w-5">
+                                <Edit className="h-3 w-3"/>
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
+                            <DialogHeader>
+                            <DialogTitle>Establecer Meta Diaria</DialogTitle>
+                            <DialogDescription>
+                                Define tu objetivo de ingresos diarios para el seguimiento.
+                            </DialogDescription>
+                            </DialogHeader>
+                            <div className="grid gap-4 py-4">
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="goal" className="text-right">
+                                        Meta
+                                    </Label>
+                                    <Input
+                                    id="goal"
+                                    type="number"
+                                    value={newGoal}
+                                    onChange={(e) => setNewGoal(e.target.value)}
+                                    className="col-span-3"
+                                    />
+                                </div>
+                            </div>
+                            <DialogFooter>
+                            <Button onClick={handleSaveGoal}>Guardar Meta</Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                </div>
+            </CardContent>
+            </Card>
+        </div>
 
-      <div className="grid gap-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>Reparaciones Recientes</CardTitle>
-            <CardDescription>
-              Últimas 5 órdenes de reparación abiertas.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Cliente</TableHead>
-                  <TableHead>Dispositivo</TableHead>
-                  <TableHead className="text-right">Estado</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {initialRepairTickets.slice(0, 5).map((ticket) => (
-                  <TableRow key={ticket.id}>
-                    <TableCell>
-                      <div className="font-medium">{ticket.customer}</div>
-                      <div className="text-sm text-muted-foreground">
-                        {ticket.id}
-                      </div>
-                    </TableCell>
-                    <TableCell>{ticket.device}</TableCell>
-                    <TableCell className="text-right">
-                      <Badge
-                        variant={
-                          ticket.status === "Completado"
-                            ? "secondary"
-                            : ticket.status === "En Progreso"
-                            ? "default"
-                            : "outline"
-                        }
-                      >
-                        {ticket.status}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-             <div className="mt-4 flex items-center justify-end">
-                <Link href="/repairs" passHref>
-                    <Button variant="outline" size="sm">
-                        Ver todas las reparaciones
-                        <ArrowUpRight className="ml-2 h-4 w-4" />
-                    </Button>
-                </Link>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
+        <div className="grid gap-8">
+            <Card>
+            <CardHeader>
+                <CardTitle>Reparaciones Recientes</CardTitle>
+                <CardDescription>
+                Últimas 6 órdenes de reparación abiertas.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Cliente</TableHead>
+                    <TableHead>Dispositivo</TableHead>
+                    <TableHead className="text-right">Estado</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {tickets.slice(0, 6).map((ticket) => (
+                    <TableRow key={ticket.id}>
+                        <TableCell>
+                        <div className="font-medium">{ticket.customer}</div>
+                        <div className="text-sm text-muted-foreground">
+                            {ticket.id}
+                        </div>
+                        </TableCell>
+                        <TableCell>{ticket.device}</TableCell>
+                        <TableCell className="text-right">
+                        <Badge
+                            variant={
+                            ticket.status === "Completado"
+                                ? "secondary"
+                                : ticket.status === "En Progreso"
+                                ? "default"
+                                : "outline"
+                            }
+                        >
+                            {ticket.status}
+                        </Badge>
+                        </TableCell>
+                    </TableRow>
+                    ))}
+                </TableBody>
+                </Table>
+                <div className="mt-4 flex items-center justify-end">
+                    <Link href="/repairs" passHref>
+                        <Button variant="outline" size="sm">
+                            Ver todas las reparaciones
+                            <ArrowUpRight className="ml-2 h-4 w-4" />
+                        </Button>
+                    </Link>
+                </div>
+            </CardContent>
+            </Card>
+        </div>
+        </div>
+    );
 }

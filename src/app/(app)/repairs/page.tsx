@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useContext, useEffect } from "react";
+import { useState, useMemo, useContext } from "react";
 import {
   Table,
   TableBody,
@@ -17,8 +17,8 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { initialRepairTickets, RepairTicket, initialTechnicians } from "@/lib/data";
-import { Search, PlusCircle, MoreHorizontal, Trash2 } from "lucide-react";
+import { RepairTicket } from "@/lib/data";
+import { Search, PlusCircle, MoreHorizontal, Trash2, ShieldCheck, ShieldAlert } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,47 +41,38 @@ import { NewRepairOrderDialog } from "./_components/new-repair-order-dialog";
 import { ViewRepairOrderDialog } from "./_components/view-repair-order-dialog";
 import { InvoiceDialog } from "./_components/invoice-dialog";
 import { CurrencyContext } from "@/context/currency-context";
+import { RepairsContext } from "@/context/repairs-context";
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-  } from "@/components/ui/select"
+  } from "@/components/ui/select";
+import { WarrantyDialog } from "./_components/warranty-dialog";
+import { ManageWarrantyDialog } from "./_components/manage-warranty-dialog";
 
 export default function RepairsPage() {
-  const [tickets, setTickets] = useState<RepairTicket[]>(initialRepairTickets);
-  const [technicians, setTechnicians] = useState<string[]>(initialTechnicians);
+  const { tickets, addTicket, updateTicket, deleteTicket } = useContext(RepairsContext);
   const [isNewOrderDialogOpen, setIsNewOrderDialogOpen] = useState(false);
   const [isViewOrderDialogOpen, setIsViewOrderDialogOpen] = useState(false);
   const [isInvoiceDialogOpen, setIsInvoiceDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isWarrantyDialogOpen, setIsWarrantyDialogOpen] = useState(false);
+  const [isManageWarrantyDialogOpen, setIsManageWarrantyDialogOpen] = useState(false);
   const [ticketToDelete, setTicketToDelete] = useState<RepairTicket | null>(null);
   const [selectedTicket, setSelectedTicket] = useState<RepairTicket | null>(null);
   const [ticketToEdit, setTicketToEdit] = useState<RepairTicket | null>(null);
+  const [ticketForWarranty, setTicketForWarranty] = useState<RepairTicket | null>(null);
   const [filterMonth, setFilterMonth] = useState<string>("all");
   const { currencySymbol } = useContext(CurrencyContext);
-
-  useEffect(() => {
-    try {
-        const storedTechnicians = localStorage.getItem('technicians');
-        if (storedTechnicians) {
-            setTechnicians(JSON.parse(storedTechnicians));
-        }
-    } catch (error) {
-        console.error("Failed to parse technicians from localStorage", error);
-        setTechnicians(initialTechnicians);
-    }
-  }, []);
 
   const handleSaveTicket = (ticket: RepairTicket) => {
     const existingIndex = tickets.findIndex(t => t.id === ticket.id);
     if (existingIndex > -1) {
-      const updatedTickets = [...tickets];
-      updatedTickets[existingIndex] = ticket;
-      setTickets(updatedTickets);
+      updateTicket(ticket);
     } else {
-      setTickets(prevTickets => [ticket, ...prevTickets]);
+      addTicket(ticket);
     }
   };
 
@@ -107,10 +98,15 @@ export default function RepairsPage() {
 
   const handleDeleteTicket = () => {
     if (ticketToDelete) {
-      setTickets(tickets.filter(t => t.id !== ticketToDelete.id));
+      deleteTicket(ticketToDelete.id);
       setIsDeleteDialogOpen(false);
       setTicketToDelete(null);
     }
+  }
+
+  const handleManageWarranty = (ticket: RepairTicket) => {
+    setTicketForWarranty(ticket);
+    setIsManageWarrantyDialogOpen(true);
   }
 
   const getStatusBadge = (status: string) => {
@@ -128,11 +124,13 @@ export default function RepairsPage() {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    const day = date.getUTCDate();
-    const month = date.getUTCMonth() + 1;
-    const year = date.getUTCFullYear();
+    // Add timezone offset to prevent date changes
+    const adjustedDate = new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
+    const day = adjustedDate.getUTCDate();
+    const month = adjustedDate.getUTCMonth() + 1;
+    const year = adjustedDate.getUTCFullYear();
     return `${day}/${month}/${year}`;
-};
+  };
 
   const availableMonths = useMemo(() => {
     const months = new Set<string>();
@@ -168,10 +166,16 @@ export default function RepairsPage() {
             Crea, rastrea y actualiza las órdenes de trabajo para dispositivos.
           </p>
         </div>
-        <Button onClick={() => { setTicketToEdit(null); setIsNewOrderDialogOpen(true); }}>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Nueva Orden
-        </Button>
+        <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setIsWarrantyDialogOpen(true)}>
+                <ShieldCheck className="mr-2 h-4 w-4" />
+                Garantía
+            </Button>
+            <Button onClick={() => { setTicketToEdit(null); setIsNewOrderDialogOpen(true); }}>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Nueva Orden
+            </Button>
+        </div>
       </div>
 
        <NewRepairOrderDialog 
@@ -179,7 +183,6 @@ export default function RepairsPage() {
         onOpenChange={setIsNewOrderDialogOpen}
         onSave={handleSaveTicket}
         ticketToEdit={ticketToEdit}
-        technicians={technicians}
        />
        <ViewRepairOrderDialog 
         isOpen={isViewOrderDialogOpen}
@@ -190,6 +193,15 @@ export default function RepairsPage() {
             isOpen={isInvoiceDialogOpen}
             onOpenChange={setIsInvoiceDialogOpen}
             ticket={selectedTicket}
+        />
+        <WarrantyDialog
+            isOpen={isWarrantyDialogOpen}
+            onOpenChange={setIsWarrantyDialogOpen}
+        />
+        <ManageWarrantyDialog
+            isOpen={isManageWarrantyDialogOpen}
+            onOpenChange={setIsManageWarrantyDialogOpen}
+            ticket={ticketForWarranty}
         />
         <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
             <AlertDialogContent>
@@ -268,6 +280,12 @@ export default function RepairsPage() {
                         <DropdownMenuItem onClick={() => handleViewDetails(ticket)}>Ver Detalles</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleEdit(ticket)}>Editar Orden</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleGenerateInvoice(ticket)}>Generar Factura</DropdownMenuItem>
+                        {ticket.paymentStatus === 'GARANTIA' && (
+                            <DropdownMenuItem onClick={() => handleManageWarranty(ticket)} className="text-amber-600 focus:text-amber-700">
+                                <ShieldAlert className="mr-2 h-4 w-4" />
+                                Gestión de Garantía
+                            </DropdownMenuItem>
+                        )}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-destructive" onClick={() => confirmDelete(ticket)}>
                            <Trash2 className="mr-2 h-4 w-4" />

@@ -4,16 +4,16 @@ import { useState, useContext, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Upload, Palette, Coins, Save, UserPlus, Trash2, Edit, Check } from "lucide-react"
+import { Upload, Palette, Coins, Save, UserPlus, Trash2, Edit, Check, Settings as SettingsIcon } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CurrencyContext, currencies } from "@/context/currency-context"
 import { useToast } from "@/hooks/use-toast"
 import { Input } from "@/components/ui/input"
-import { initialTechnicians } from "@/lib/data"
 import { WorkshopContext } from "@/context/workshop-context"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger, DialogFooter } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
+import { SettingsContext } from "@/context/settings-context"
 
 const colorThemes = [
     { 
@@ -76,23 +76,10 @@ const colorThemes = [
 export default function SettingsPage() {
   const { currency, setCurrency } = useContext(CurrencyContext);
   const { workshopInfo, setWorkshopInfo, isEditing, setIsEditing } = useContext(WorkshopContext);
+  const { technicians, setTechnicians, dailyGoal, setDailyGoal } = useContext(SettingsContext);
   const { toast } = useToast();
-  const [technicians, setTechnicians] = useState<string[]>([]);
   const [newTechnician, setNewTechnician] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const storedTechnicians = localStorage.getItem('technicians');
-    if (storedTechnicians) {
-      try {
-        setTechnicians(JSON.parse(storedTechnicians));
-      } catch {
-        setTechnicians(initialTechnicians);
-      }
-    } else {
-      setTechnicians(initialTechnicians);
-    }
-  }, []);
 
   const handleAddTechnician = () => {
     if (newTechnician.trim() && !technicians.includes(newTechnician.trim())) {
@@ -130,7 +117,6 @@ export default function SettingsPage() {
   }
 
   const handleApplyWorkshopChanges = () => {
-    localStorage.setItem('workshopInfo', JSON.stringify(workshopInfo));
     setIsEditing(false);
     toast({
         title: "¡Éxito!",
@@ -167,7 +153,6 @@ export default function SettingsPage() {
   }
 
   const handleSaveChanges = () => {
-    localStorage.setItem('technicians', JSON.stringify(technicians));
     toast({
         title: "¡Éxito!",
         description: "Cambios guardados correctamente!",
@@ -241,32 +226,54 @@ export default function SettingsPage() {
       
       <Separator />
 
-       <Card>
-        <CardHeader>
-          <CardTitle>Moneda</CardTitle>
-          <CardDescription>
-            Selecciona la moneda principal para todas las transacciones y reportes.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex items-center gap-4">
-          <Coins className="h-8 w-8 text-muted-foreground" />
-          <div className="w-64">
-            <Select value={currency} onValueChange={setCurrency}>
-              <SelectTrigger>
-                <SelectValue placeholder="Seleccionar moneda" />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.entries(currencies).map(([key, value]) => (
-                  <SelectItem key={key} value={key}>
-                    {value.name} ({key})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
-      
+      <div className="grid md:grid-cols-2 gap-8">
+        <Card>
+            <CardHeader>
+            <CardTitle>Moneda</CardTitle>
+            <CardDescription>
+                Selecciona la moneda principal para todas las transacciones y reportes.
+            </CardDescription>
+            </CardHeader>
+            <CardContent className="flex items-center gap-4">
+            <Coins className="h-8 w-8 text-muted-foreground" />
+            <div className="w-64">
+                <Select value={currency} onValueChange={setCurrency}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Seleccionar moneda" />
+                </SelectTrigger>
+                <SelectContent>
+                    {Object.entries(currencies).map(([key, value]) => (
+                    <SelectItem key={key} value={key}>
+                        {value.name} ({key})
+                    </SelectItem>
+                    ))}
+                </SelectContent>
+                </Select>
+            </div>
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Parámetros de Gestión</CardTitle>
+                <CardDescription>Define objetivos y otros parámetros para el taller.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="space-y-2">
+                    <Label htmlFor="dailyGoal">Meta de Ingresos Diarios</Label>
+                    <div className="flex items-center gap-2">
+                         <Input 
+                            id="dailyGoal" 
+                            type="number" 
+                            value={dailyGoal}
+                            onChange={(e) => setDailyGoal(parseFloat(e.target.value) || 0)}
+                         />
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+      </div>
+
       <Separator />
 
       <Card>
@@ -354,9 +361,9 @@ export default function SettingsPage() {
                              <p className="text-muted-foreground">Esta función de personalización detallada de colores se implementará en una futura actualización.</p>
                         </div>
                     </div>
-                     <CardFooter>
+                     <DialogFooter>
                         <Button onClick={() => applyTheme(theme)}>Aplicar Tema {theme.name}</Button>
-                    </CardFooter>
+                    </DialogFooter>
                 </DialogContent>
                </Dialog>
             ))}

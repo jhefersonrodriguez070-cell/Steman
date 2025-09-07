@@ -43,12 +43,12 @@ import {
   paymentStatuses,
   deviceLocations,
   RepairTicket,
-  initialTechnicians
 } from "@/lib/data";
 import { PlusCircle, Save } from "lucide-react";
 import { Combobox } from "./combobox";
 import { CurrencyContext } from "@/context/currency-context";
 import { generateUniqueId } from "@/lib/utils";
+import { SettingsContext } from "@/context/settings-context";
 
 const formSchema = z.object({
   customerName: z.string().min(1, "El nombre del cliente es requerido."),
@@ -73,7 +73,6 @@ interface NewRepairOrderDialogProps {
   onOpenChange: (isOpen: boolean) => void;
   onSave: (data: RepairTicket) => void;
   ticketToEdit?: RepairTicket | null;
-  technicians: string[];
 }
 
 export function NewRepairOrderDialog({
@@ -81,10 +80,10 @@ export function NewRepairOrderDialog({
   onOpenChange,
   onSave,
   ticketToEdit,
-  technicians,
 }: NewRepairOrderDialogProps) {
   const [autoClose, setAutoClose] = useState(true);
   const { currencySymbol } = useContext(CurrencyContext);
+  const { technicians } = useContext(SettingsContext);
 
   const isEditing = !!ticketToEdit;
 
@@ -226,7 +225,34 @@ export function NewRepairOrderDialog({
                       </FormItem>
                     )}
                   />
+                  
+                  <FormField
+                    control={form.control}
+                    name="technician"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Técnico Asignado</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Seleccionar técnico" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {technicians.map(name => (
+                                <SelectItem key={name} value={name}>{name}</SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
 
+                {/* Columna 2 */}
+                <div className="space-y-6">
+                 
                     <FormField
                     control={form.control}
                     name="failures"
@@ -283,11 +309,6 @@ export function NewRepairOrderDialog({
                     )}
                   />
 
-                </div>
-
-                {/* Columna 2 */}
-                <div className="space-y-6">
-                 
                   <FormField
                     control={form.control}
                     name="color"
@@ -310,28 +331,6 @@ export function NewRepairOrderDialog({
                     )}
                   />
 
-                   <FormField
-                    control={form.control}
-                    name="technician"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Técnico Asignado</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Seleccionar técnico" />
-                            </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                            {technicians.map(name => (
-                                <SelectItem key={name} value={name}>{name}</SelectItem>
-                            ))}
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
 
                    <FormField
                     control={form.control}

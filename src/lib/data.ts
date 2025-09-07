@@ -2,22 +2,21 @@ export type Product = {
   id: string;
   name: string;
   description: string;
+  invoicePrice: number;
   price: number;
   stock: number;
   category: string;
+  location: string;
   imageUrl: string;
   aiHint: string;
+  createdAt: string;
 };
 
-export const products: Product[] = [
-  { id: 'prod-001', name: 'Pantalla iPhone 13', description: 'Pantalla de reemplazo OLED para iPhone 13', price: 95.99, stock: 25, category: 'Pantallas', imageUrl: 'https://picsum.photos/400/300', aiHint: 'phone screen' },
-  { id: 'prod-002', name: 'Batería Samsung S21', description: 'Batería de Li-Ion de 4000mAh para Samsung Galaxy S21', price: 45.50, stock: 40, category: 'Baterías', imageUrl: 'https://picsum.photos/400/300', aiHint: 'phone battery' },
-  { id: 'prod-003', name: 'Cámara Trasera Pixel 6', description: 'Módulo de cámara trasera principal para Google Pixel 6', price: 79.75, stock: 18, category: 'Cámaras', imageUrl: 'https://picsum.photos/400/300', aiHint: 'phone camera' },
-  { id: 'prod-004', name: 'Puerto de Carga USB-C', description: 'Puerto de carga genérico USB-C para varios modelos', price: 12.99, stock: 85, category: 'Componentes', imageUrl: 'https://picsum.photos/400/300', aiHint: 'charging port' },
-  { id: 'prod-005', name: 'Kit de Herramientas', description: 'Kit básico de 12 piezas para reparación de celulares', price: 19.99, stock: 32, category: 'Herramientas', imageUrl: 'https://picsum.photos/400/300', aiHint: 'tool kit' },
-  { id: 'prod-006', name: 'Adhesivo B-7000', description: 'Tubo de adhesivo para sellado de pantallas y tapas', price: 5.25, stock: 120, category: 'Insumos', imageUrl: 'https://picsum.photos/400/300', aiHint: 'glue tube' },
-  { id: 'prod-007', name: 'Tapa Trasera iPhone 12', description: 'Tapa de vidrio trasera para iPhone 12 color azul', price: 25.00, stock: 15, category: 'Componentes', imageUrl: 'https://picsum.photos/400/300', aiHint: 'phone back' },
-  { id: 'prod-008', name: 'Flex de Encendido Universal', description: 'Flex de botón de encendido compatible con varios modelos', price: 8.50, stock: 60, category: 'Componentes', imageUrl: 'https://picsum.photos/400/300', aiHint: 'flex cable' },
+export const initialProducts: Product[] = [
+  { id: 'prod-001', name: 'Pantalla iPhone 13', description: 'Pantalla de reemplazo OLED para iPhone 13', invoicePrice: 60.00, price: 95.99, stock: 25, category: 'Pantallas', location: 'Estante A-1', imageUrl: 'https://picsum.photos/400/300', aiHint: 'phone screen', createdAt: '2024-07-01' },
+  { id: 'prod-002', name: 'Batería Samsung S21', description: 'Batería de Li-Ion de 4000mAh para Samsung Galaxy S21', invoicePrice: 25.00, price: 45.50, stock: 40, category: 'Baterías', location: 'Estante B-3', imageUrl: 'https://picsum.photos/400/300', aiHint: 'phone battery', createdAt: '2024-07-01' },
+  { id: 'prod-003', name: 'Cámara Trasera Pixel 6', description: 'Módulo de cámara trasera principal para Google Pixel 6', invoicePrice: 50.00, price: 79.75, stock: 18, category: 'Cámaras', location: 'Cajón C-5', imageUrl: 'https://picsum.photos/400/300', aiHint: 'phone camera', createdAt: '2024-07-01' },
+  { id: 'prod-004', name: 'Puerto de Carga USB-C', description: 'Puerto de carga genérico USB-C para varios modelos', invoicePrice: 5.00, price: 12.99, stock: 85, category: 'Componentes', location: 'Cajón D-1', imageUrl: 'https://picsum.photos/400/300', aiHint: 'charging port', createdAt: '2024-07-01' },
 ];
 
 export type RepairTicket = {
@@ -113,4 +112,8 @@ export const initialTechnicians = [
     'Carlos Ruiz',
     'Maria Solis',
     'Sin Asignar'
+];
+
+export const productCategories = [
+    'Pantalla', 'Batería', 'Pulsadores', 'Botones', 'Flex principal', 'Flex de botones', 'Puerto de Carga', 'Componente', 'Cámaras', 'Herramientas', 'Insumos'
 ];

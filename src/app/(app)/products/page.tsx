@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import {
   Card,
   CardContent,
@@ -11,7 +11,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { products } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, PlusCircle } from "lucide-react";
@@ -23,10 +22,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CurrencyContext } from "@/context/currency-context";
-
+import { ProductsContext, Product } from "@/context/products-context";
+import { NewProductDialog } from "./_components/new-product-dialog";
+import { ViewProductDialog } from "./_components/view-product-dialog";
+import { BarcodeDialog } from "./_components/barcode-dialog";
 
 export default function ProductsPage() {
-  const { currency } = useContext(CurrencyContext);
+  const { currencySymbol } = useContext(CurrencyContext);
+  const { products, addProduct } = useContext(ProductsContext);
+  const [isNewProductDialogOpen, setIsNewProductDialogOpen] = useState(false);
+  const [isViewProductDialogOpen, setIsViewProductDialogOpen] = useState(false);
+  const [isBarcodeDialogOpen, setIsBarcodeDialogOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+
+  const categories = Array.from(new Set(products.map(p => p.category)));
 
   const getStockBadgeVariant = (stock: number) => {
     if (stock === 0) return "destructive";
@@ -40,6 +49,11 @@ export default function ProductsPage() {
     return "En Stock";
   };
 
+  const handleViewDetails = (product: Product) => {
+    setSelectedProduct(product);
+    setIsViewProductDialogOpen(true);
+  }
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
@@ -52,7 +66,10 @@ export default function ProductsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-           <Button>
+           <Button onClick={() => setIsBarcodeDialogOpen(true)}>
+                Código de barras
+            </Button>
+           <Button onClick={() => setIsNewProductDialogOpen(true)}>
               <PlusCircle className="mr-2 h-4 w-4" />
               Añadir Repuesto
             </Button>
@@ -70,10 +87,9 @@ export default function ProductsPage() {
             </SelectTrigger>
             <SelectContent>
                 <SelectItem value="all">Todas</SelectItem>
-                <SelectItem value="pantallas">Pantallas</SelectItem>
-                <SelectItem value="baterias">Baterías</SelectItem>
-                <SelectItem value="camaras">Cámaras</SelectItem>
-                <SelectItem value="componentes">Componentes</SelectItem>
+                {categories.map(category => (
+                    <SelectItem key={category} value={category}>{category}</SelectItem>
+                ))}
             </SelectContent>
         </Select>
       </div>
@@ -103,14 +119,29 @@ export default function ProductsPage() {
               </CardDescription>
             </CardContent>
             <CardFooter className="flex items-center justify-between p-4 pt-0">
-              <p className="text-lg font-bold text-primary">{currency}{product.price.toFixed(2)}</p>
-              <Button variant="outline" size="sm">
+              <p className="text-lg font-bold text-primary">{currencySymbol}{product.price.toFixed(2)}</p>
+              <Button variant="outline" size="sm" onClick={() => handleViewDetails(product)}>
                 Ver Detalles
               </Button>
             </CardFooter>
           </Card>
         ))}
       </div>
+      <NewProductDialog 
+        isOpen={isNewProductDialogOpen}
+        onOpenChange={setIsNewProductDialogOpen}
+        onSave={addProduct}
+      />
+      <ViewProductDialog
+        isOpen={isViewProductDialogOpen}
+        onOpenChange={setIsViewProductDialogOpen}
+        product={selectedProduct}
+      />
+      <BarcodeDialog
+        isOpen={isBarcodeDialogOpen}
+        onOpenChange={setIsBarcodeDialogOpen}
+        products={products}
+      />
     </div>
   );
 }
