@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useContext } from "react";
+import { useState, useMemo, useContext, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -17,7 +17,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { initialRepairTickets, RepairTicket } from "@/lib/data";
+import { initialRepairTickets, RepairTicket, initialTechnicians } from "@/lib/data";
 import { Search, PlusCircle, MoreHorizontal } from "lucide-react";
 import {
   DropdownMenu,
@@ -40,6 +40,7 @@ import {
 
 export default function RepairsPage() {
   const [tickets, setTickets] = useState<RepairTicket[]>(initialRepairTickets);
+  const [technicians, setTechnicians] = useState<string[]>(initialTechnicians);
   const [isNewOrderDialogOpen, setIsNewOrderDialogOpen] = useState(false);
   const [isViewOrderDialogOpen, setIsViewOrderDialogOpen] = useState(false);
   const [isInvoiceDialogOpen, setIsInvoiceDialogOpen] = useState(false);
@@ -47,6 +48,19 @@ export default function RepairsPage() {
   const [ticketToEdit, setTicketToEdit] = useState<RepairTicket | null>(null);
   const [filterMonth, setFilterMonth] = useState<string>("all");
   const { currencySymbol } = useContext(CurrencyContext);
+
+  useEffect(() => {
+    try {
+        const storedTechnicians = localStorage.getItem('technicians');
+        if (storedTechnicians) {
+            setTechnicians(JSON.parse(storedTechnicians));
+        }
+    } catch (error) {
+        console.error("Failed to parse technicians from localStorage", error);
+        // Fallback to initial technicians if localStorage is corrupt
+        setTechnicians(initialTechnicians);
+    }
+  }, []);
 
   const handleSaveTicket = (ticket: RepairTicket) => {
     const existingIndex = tickets.findIndex(t => t.id === ticket.id);
@@ -101,8 +115,12 @@ export default function RepairsPage() {
   const availableMonths = useMemo(() => {
     const months = new Set<string>();
     tickets.forEach(ticket => {
-        const monthIndex = new Date(ticket.createdAt).getUTCMonth();
-        months.add(`${monthIndex}`);
+        const date = new Date(ticket.createdAt);
+        // Ensure date is valid before getting month
+        if (!isNaN(date.getTime())) {
+             const monthIndex = date.getUTCMonth();
+             months.add(`${monthIndex}`);
+        }
     });
     return Array.from(months).map(m => ({ value: m, label: monthNames[parseInt(m)]})).sort((a,b) => parseInt(a.value) - parseInt(b.value));
   }, [tickets]);
@@ -111,7 +129,10 @@ export default function RepairsPage() {
     if (filterMonth === 'all') {
       return tickets;
     }
-    return tickets.filter(ticket => new Date(ticket.createdAt).getUTCMonth().toString() === filterMonth);
+    return tickets.filter(ticket => {
+        const date = new Date(ticket.createdAt);
+        return !isNaN(date.getTime()) && date.getUTCMonth().toString() === filterMonth;
+    });
   }, [tickets, filterMonth]);
 
 
@@ -137,6 +158,7 @@ export default function RepairsPage() {
         onOpenChange={setIsNewOrderDialogOpen}
         onSave={handleSaveTicket}
         ticketToEdit={ticketToEdit}
+        technicians={technicians}
        />
        <ViewRepairOrderDialog 
         isOpen={isViewOrderDialogOpen}

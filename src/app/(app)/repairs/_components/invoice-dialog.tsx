@@ -72,10 +72,15 @@ import {
                 </thead>
                 <tbody>
                     <tr>
-                        <td className="p-2 border-b">Reparación de {ticket.device} ({ticket.issue})</td>
-                        <td className="text-center p-2 border-b">1</td>
-                        <td className="text-right p-2 border-b">{currencySymbol}{ticket.repairCost.toFixed(2)}</td>
-                        <td className="text-right p-2 border-b">{currencySymbol}{ticket.repairCost.toFixed(2)}</td>
+                        <td className="p-2 border-b align-top">
+                           <p className="font-medium">Reparación de {ticket.device}</p>
+                           <ul className="list-disc list-inside text-muted-foreground text-sm">
+                             {ticket.issue.split(', ').map(issue => <li key={issue}>{issue}</li>)}
+                           </ul>
+                        </td>
+                        <td className="text-center p-2 border-b align-top">1</td>
+                        <td className="text-right p-2 border-b align-top">{currencySymbol}{ticket.repairCost.toFixed(2)}</td>
+                        <td className="text-right p-2 border-b align-top">{currencySymbol}{ticket.repairCost.toFixed(2)}</td>
                     </tr>
                 </tbody>
             </table>

@@ -71,21 +71,21 @@ Observaciones Clave:
 `;
 
 export const commonFailures = [
-  { id: 'pantalla', label: 'Pantalla' },
-  { id: 'touch', label: 'Touch' },
-  { id: 'camara_frontal', label: 'Cámara Frontal' },
-  { id: 'camara_trasera', label: 'Cámara Trasera' },
-  { id: 'altavoz_principal', label: 'Altavoz Principal' },
-  { id: 'altavoz_secundario', label: 'Altavoz Secundario' },
-  { id: 'puerto_carga', label: 'Puerto de Carga' },
-  { id: 'falla_carga', label: 'Falla de Carga' },
-  { id: 'bateria', label: 'Batería' },
-  { id: 'no_enciende', label: 'No Enciende' },
-  { id: 'botones', label: 'Botones' },
-  { id: 'carcasas', label: 'Carcasas' },
-  { id: 'sensores', label: 'Sensores' },
-  { id: 'reinicios', label: 'Reinicios Constantes' },
-  { id: 'mojado_golpeado', label: 'Mojado o Golpeado' },
+  { id: 'Pantalla', label: 'Pantalla' },
+  { id: 'Touch', label: 'Touch' },
+  { id: 'Cámara Frontal', label: 'Cámara Frontal' },
+  { id: 'Cámara Trasera', label: 'Cámara Trasera' },
+  { id: 'Altavoz Principal', label: 'Altavoz Principal' },
+  { id: 'Altavoz Secundario', label: 'Altavoz Secundario' },
+  { id: 'Puerto de Carga', label: 'Puerto de Carga' },
+  { id: 'Falla de Carga', label: 'Falla de Carga' },
+  { id: 'Batería', label: 'Batería' },
+  { id: 'No Enciende', label: 'No Enciende' },
+  { id: 'Botones', label: 'Botones' },
+  { id: 'Carcasas', label: 'Carcasas' },
+  { id: 'Sensores', label: 'Sensores' },
+  { id: 'Reinicios Constantes', label: 'Reinicios Constantes' },
+  { id: 'Mojado o Golpeado', label: 'Mojado o Golpeado' },
 ];
 
 export const phoneBrands = [
@@ -107,4 +107,10 @@ export const paymentStatuses = ['PAGADO', 'PENDIENTE', 'GARANTIA', 'ABONADO', 'A
 export const deviceLocations = [
     'NO UBICADO', 'CAJA 001', 'CAJA 002', 'CAJA 003', 'CAJA 004', 'CAJA 005', 'CAJA 006', 'CAJA 007', 'CAJA 008', 'CAJA 009', 'CAJA 010', 'CAJA 011', 'CAJA 012', 'CAJA 013', 'CAJA 014', 'CAJA 015', 'CAJA 016', 'CAJA 017', 'CAJA 018', 'CAJA 019', 'CAJA 020',
     'CAJA DE DESARME 001', 'CAJA DE DESARME 002', 'CAJA DE DESARME 003', 'CAJA DE DESARME 004', 'CAJA DE DESARME 005', 'CAJA DE DESARME 006', 'CAJA DE DESARME 007', 'CAJA DE DESARME 008', 'CAJA DE DESARME 009', 'CAJA DE DESARME 010', 'CAJA DE DESARME 011', 'CAJA DE DESARME 012', 'CAJA DE DESARME 013', 'CAJA DE DESARME 014', 'CAJA DE DESARME 015', 'CAJA DE DESARME 016', 'CAJA DE DESARME 017', 'ENTREGADO'
+];
+
+export const initialTechnicians = [
+    'Carlos Ruiz',
+    'Maria Solis',
+    'Sin Asignar'
 ];

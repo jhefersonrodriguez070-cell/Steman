@@ -1,13 +1,15 @@
 "use client"
 
-import { useContext } from "react"
+import { useState, useContext, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Upload, Palette, Coins, Save } from "lucide-react"
+import { Upload, Palette, Coins, Save, UserPlus, Trash2 } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CurrencyContext, currencies } from "@/context/currency-context"
 import { useToast } from "@/hooks/use-toast"
+import { Input } from "@/components/ui/input"
+import { initialTechnicians } from "@/lib/data"
 
 const colors = [
     { name: 'Default', bg: 'bg-sky-200', primary: 'bg-rose-400' },
@@ -20,9 +22,35 @@ const colors = [
 export default function SettingsPage() {
   const { currency, setCurrency } = useContext(CurrencyContext);
   const { toast } = useToast();
+  const [technicians, setTechnicians] = useState<string[]>([]);
+  const [newTechnician, setNewTechnician] = useState("");
+
+  useEffect(() => {
+    const storedTechnicians = localStorage.getItem('technicians');
+    if (storedTechnicians) {
+      setTechnicians(JSON.parse(storedTechnicians));
+    } else {
+      setTechnicians(initialTechnicians);
+    }
+  }, []);
+
+  const handleAddTechnician = () => {
+    if (newTechnician.trim() && !technicians.includes(newTechnician.trim())) {
+      const updatedTechnicians = [...technicians, newTechnician.trim()];
+      setTechnicians(updatedTechnicians);
+      localStorage.setItem('technicians', JSON.stringify(updatedTechnicians));
+      setNewTechnician("");
+    }
+  };
+
+  const handleRemoveTechnician = (techToRemove: string) => {
+    const updatedTechnicians = technicians.filter(tech => tech !== techToRemove);
+    setTechnicians(updatedTechnicians);
+    localStorage.setItem('technicians', JSON.stringify(updatedTechnicians));
+  };
 
   const handleSaveChanges = () => {
-    // Here you would typically save the settings to a backend or localStorage
+    // Other settings could be saved here in the future
     toast({
         title: "¡Éxito!",
         description: "Cambios aplicados correctamente!",
@@ -80,6 +108,45 @@ export default function SettingsPage() {
                 ))}
               </SelectContent>
             </Select>
+          </div>
+        </CardContent>
+      </Card>
+      
+      <Separator />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Gestión de Técnicos</CardTitle>
+          <CardDescription>Añade o elimina técnicos de la lista disponible para las órdenes de reparación.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Input 
+              placeholder="Nombre del nuevo técnico" 
+              value={newTechnician}
+              onChange={(e) => setNewTechnician(e.target.value)}
+            />
+            <Button onClick={handleAddTechnician}>
+              <UserPlus className="mr-2 h-4 w-4" />
+              Añadir
+            </Button>
+          </div>
+          <div className="space-y-2 rounded-md border p-4">
+            <h4 className="font-medium text-sm">Técnicos Actuales</h4>
+            {technicians.length > 0 ? (
+              <ul className="space-y-2">
+                {technicians.map(tech => (
+                  <li key={tech} className="flex items-center justify-between">
+                    <span>{tech}</span>
+                    <Button variant="ghost" size="icon" onClick={() => handleRemoveTechnician(tech)}>
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">No hay técnicos añadidos.</p>
+            )}
           </div>
         </CardContent>
       </Card>

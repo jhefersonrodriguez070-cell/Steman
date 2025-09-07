@@ -43,6 +43,7 @@ import {
   paymentStatuses,
   deviceLocations,
   RepairTicket,
+  initialTechnicians
 } from "@/lib/data";
 import { PlusCircle, Save } from "lucide-react";
 import { Combobox } from "./combobox";
@@ -57,6 +58,7 @@ const formSchema = z.object({
   brand: z.string().min(1, "La marca es requerida."),
   model: z.string().min(1, "El modelo es requerido."),
   color: z.string().min(1, "El color es requerido."),
+  technician: z.string().min(1, "El técnico es requerido."),
   status: z.string().min(1, "El estado es requerido."),
   paymentStatus: z.string().min(1, "El estado de valor es requerido."),
   depositAmount: z.coerce.number().optional(),
@@ -71,6 +73,7 @@ interface NewRepairOrderDialogProps {
   onOpenChange: (isOpen: boolean) => void;
   onSave: (data: RepairTicket) => void;
   ticketToEdit?: RepairTicket | null;
+  technicians: string[];
 }
 
 export function NewRepairOrderDialog({
@@ -78,6 +81,7 @@ export function NewRepairOrderDialog({
   onOpenChange,
   onSave,
   ticketToEdit,
+  technicians,
 }: NewRepairOrderDialogProps) {
   const [autoClose, setAutoClose] = useState(true);
   const { currencySymbol } = useContext(CurrencyContext);
@@ -99,6 +103,7 @@ export function NewRepairOrderDialog({
                 brand: ticketToEdit.device.split(' ')[0],
                 model: ticketToEdit.device.split(' ').slice(1).join(' '),
                 color: ticketToEdit.color,
+                technician: ticketToEdit.technician,
                 status: ticketToEdit.status,
                 paymentStatus: ticketToEdit.paymentStatus,
                 repairCost: ticketToEdit.repairCost,
@@ -112,6 +117,7 @@ export function NewRepairOrderDialog({
                 brand: "",
                 model: "",
                 color: "",
+                technician: 'Sin Asignar',
                 status: "En cola de espera",
                 paymentStatus: "PENDIENTE",
                 repairCost: 0,
@@ -128,7 +134,7 @@ export function NewRepairOrderDialog({
       id: ticketToEdit ? ticketToEdit.id : generateUniqueId().toString(),
       customer: data.customerName,
       device: `${data.brand} ${data.model}`,
-      technician: ticketToEdit ? ticketToEdit.technician : "Sin Asignar",
+      technician: data.technician,
       status: data.status as any,
       createdAt: ticketToEdit ? ticketToEdit.createdAt : new Date().toISOString().split('T')[0],
       issue: data.failures.join(', '),
@@ -303,6 +309,29 @@ export function NewRepairOrderDialog({
                       </FormItem>
                     )}
                   />
+
+                   <FormField
+                    control={form.control}
+                    name="technician"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Técnico Asignado</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Seleccionar técnico" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {technicians.map(name => (
+                                <SelectItem key={name} value={name}>{name}</SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
 
                    <FormField
                     control={form.control}
