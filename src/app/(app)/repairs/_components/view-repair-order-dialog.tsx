@@ -61,7 +61,7 @@ import {
                 </div>
                  <div>
                     <h4 className="font-semibold text-sm mb-1">Fecha de Ingreso</h4>
-                    <p className="text-muted-foreground">{new Date(ticket.createdAt).toLocaleDateString()}</p>
+                    <p className="text-muted-foreground">{new Date(ticket.createdAt).toLocaleDateString('es-ES')}</p>
                 </div>
                 <div>
                     <h4 className="font-semibold text-sm mb-1">Estado</h4>

@@ -182,7 +182,7 @@ export default function RepairsPage() {
                   <TableCell className="py-1.5">{ticket.device}</TableCell>
                   <TableCell className="py-1.5">{ticket.technician}</TableCell>
                   <TableCell className="py-1.5">{getStatusBadge(ticket.status)}</TableCell>
-                  <TableCell className="py-1.5">{new Date(ticket.createdAt).toLocaleDateString()}</TableCell>
+                  <TableCell className="py-1.5">{new Date(ticket.createdAt).toLocaleDateString('es-ES')}</TableCell>
                   <TableCell className="py-1.5">{currencySymbol}{ticket.repairCost.toFixed(2)}</TableCell>
                   <TableCell className="py-1.5">{ticket.location}</TableCell>
                   <TableCell className="py-1.5">{ticket.depositAmount ? `${currencySymbol}${ticket.depositAmount.toFixed(2)}` : 'N/A'}</TableCell>
