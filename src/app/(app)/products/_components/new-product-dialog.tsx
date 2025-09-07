@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useContext, useRef } from "react";
@@ -19,6 +20,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -36,10 +38,12 @@ import { generateUniqueId } from "@/lib/utils";
 import Image from "next/image";
 import { CurrencyContext } from "@/context/currency-context";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Textarea } from "@/components/ui/textarea";
 
 const formSchema = z.object({
   category: z.string().min(1, "La categoría es requerida."),
   name: z.string().min(1, "El nombre de la refacción es requerido."),
+  description: z.string().optional(),
   stock: z.coerce.number().min(0, "El stock debe ser un número positivo."),
   invoicePrice: z.coerce.number().min(0, "El precio de factura debe ser un número positivo."),
   price: z.coerce.number().min(0, "El precio de venta debe ser un número positivo."),
@@ -62,6 +66,7 @@ export function NewProductDialog({ isOpen, onOpenChange, onSave }: NewProductDia
     defaultValues: {
       category: "",
       name: "",
+      description: "",
       stock: 0,
       invoicePrice: 0,
       price: 0,
@@ -88,10 +93,10 @@ export function NewProductDialog({ isOpen, onOpenChange, onSave }: NewProductDia
   function onSubmit(data: NewProductFormValues) {
     const newProduct: Product = {
       id: `prod-${generateUniqueId()}`,
-      description: "", // Can be added later
       aiHint: "", // Can be added later
       createdAt: new Date().toISOString(),
       ...data,
+      description: data.description ?? '',
       imageUrl: imagePreview || 'https://picsum.photos/400/300',
     };
     onSave(newProduct);
@@ -161,6 +166,22 @@ export function NewProductDialog({ isOpen, onOpenChange, onSave }: NewProductDia
                       <FormControl>
                         <Input placeholder="Ej: Pantalla iPhone 14 Pro" {...field} />
                       </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Detalles (Opcional)</FormLabel>
+                      <FormControl>
+                        <Textarea placeholder="Ej: Pantalla de reemplazo OLED, calidad original..." {...field} />
+                      </FormControl>
+                       <FormDescription>
+                        Esta descripción se mostrará en la tarjeta del producto.
+                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}

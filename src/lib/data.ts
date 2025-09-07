@@ -1,3 +1,4 @@
+
 export type Product = {
   id: string;
   name: string;
@@ -116,5 +117,5 @@ export const initialTechnicians = [
 ];
 
 export const productCategories = [
-    'Pantalla', 'Batería', 'Pulsadores', 'Botones', 'Flex principal', 'Flex de botones', 'Puerto de Carga', 'Componente', 'Cámaras', 'Herramientas', 'Insumos'
+    'Pantallas', 'Baterías', 'Pulsadores', 'Botones', 'Flex principal', 'Flex de botones', 'Puerto de Carga', 'Componentes', 'Cámaras', 'Herramientas', 'Insumos'
 ];

@@ -14,7 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, PlusCircle } from "lucide-react";
+import { Search, PlusCircle, Copy } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -27,18 +27,20 @@ import { ProductsContext, Product } from "@/context/products-context";
 import { NewProductDialog } from "./_components/new-product-dialog";
 import { ViewProductDialog } from "./_components/view-product-dialog";
 import { BarcodeDialog } from "./_components/barcode-dialog";
+import { useToast } from "@/hooks/use-toast";
+import { productCategories } from "@/lib/data";
+import { cn } from "@/lib/utils";
 
 export default function ProductsPage() {
   const { currencySymbol } = useContext(CurrencyContext);
-  const { products, addProduct } = useContext(ProductsContext);
+  const { products, addProduct, updateProduct } = useContext(ProductsContext);
   const [isNewProductDialogOpen, setIsNewProductDialogOpen] = useState(false);
   const [isViewProductDialogOpen, setIsViewProductDialogOpen] = useState(false);
   const [isBarcodeDialogOpen, setIsBarcodeDialogOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-
-  const categories = Array.from(new Set(products.map(p => p.category)));
+  const { toast } = useToast();
 
   const filteredProducts = useMemo(() => {
     return products
@@ -55,21 +57,29 @@ export default function ProductsPage() {
       });
   }, [products, searchTerm, selectedCategory]);
 
-  const getStockBadgeVariant = (stock: number) => {
+  const getStockBadgeVariant = (stock: number): "destructive" | "secondary" | "default" => {
     if (stock === 0) return "destructive";
-    if (stock < 10) return "secondary";
-    return "default";
+    if (stock < 25) return "secondary"; // Will look orange/yellow
+    return "default"; // Will look green
   };
 
   const getStockLabel = (stock: number) => {
     if (stock === 0) return "Agotado";
-    if (stock < 10) return "Bajo Stock";
+    if (stock < 25) return "Bajo Stock";
     return "En Stock";
   };
 
   const handleViewDetails = (product: Product) => {
     setSelectedProduct(product);
     setIsViewProductDialogOpen(true);
+  }
+
+  const handleCopyToClipboard = (id: string) => {
+    navigator.clipboard.writeText(id);
+    toast({
+      title: "ID Copiado",
+      description: `El ID "${id}" ha sido copiado al portapapeles.`,
+    })
   }
 
   return (
@@ -110,7 +120,7 @@ export default function ProductsPage() {
             </SelectTrigger>
             <SelectContent>
                 <SelectItem value="all">Todas</SelectItem>
-                {categories.map(category => (
+                {productCategories.map(category => (
                     <SelectItem key={category} value={category}>{category}</SelectItem>
                 ))}
             </SelectContent>
@@ -132,8 +142,13 @@ export default function ProductsPage() {
             </CardHeader>
             <CardContent className="flex-1 p-4">
               <div className="flex items-start justify-between">
-                <CardTitle className="text-base font-semibold leading-tight">{product.name}</CardTitle>
-                <Badge variant={getStockBadgeVariant(product.stock)}>
+                <CardTitle className="text-base font-semibold leading-tight pr-2">{product.name}</CardTitle>
+                <Badge 
+                  className={cn(
+                    getStockBadgeVariant(product.stock) === 'default' && 'bg-green-600/90 text-white',
+                    getStockBadgeVariant(product.stock) === 'secondary' && 'bg-amber-500/90 text-white',
+                  )}
+                >
                     {getStockLabel(product.stock)} ({product.stock})
                 </Badge>
               </div>
@@ -142,7 +157,15 @@ export default function ProductsPage() {
               </CardDescription>
             </CardContent>
             <CardFooter className="flex items-center justify-between p-4 pt-0">
-              <p className="text-lg font-bold text-primary">{currencySymbol}{product.price.toFixed(2)}</p>
+              <div>
+                  <p className="text-lg font-bold text-green-600">{currencySymbol}{product.price.toFixed(2)}</p>
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <span>ID: {product.id}</span>
+                    <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleCopyToClipboard(product.id)}>
+                      <Copy className="h-3 w-3" />
+                    </Button>
+                  </div>
+              </div>
               <Button variant="outline" size="sm" onClick={() => handleViewDetails(product)}>
                 Ver Detalles
               </Button>
@@ -159,6 +182,7 @@ export default function ProductsPage() {
         isOpen={isViewProductDialogOpen}
         onOpenChange={setIsViewProductDialogOpen}
         product={selectedProduct}
+        onUpdate={updateProduct}
       />
       <BarcodeDialog
         isOpen={isBarcodeDialogOpen}
@@ -168,3 +192,4 @@ export default function ProductsPage() {
     </div>
   );
 }
+

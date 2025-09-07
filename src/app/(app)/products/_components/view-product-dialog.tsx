@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -11,27 +12,68 @@ import {
 import { Button } from "@/components/ui/button";
 import { Product } from "@/context/products-context";
 import { CurrencyContext } from "@/context/currency-context";
-import { useContext } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import Image from "next/image";
-import { Link } from "lucide-react";
+import { Link, Edit, Save, X } from "lucide-react";
 import NextLink from "next/link";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { productCategories } from "@/lib/data";
+import { useToast } from "@/hooks/use-toast";
 
 
 interface ViewProductDialogProps {
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
     product: Product | null;
+    onUpdate: (product: Product) => void;
 }
 
-export function ViewProductDialog({ isOpen, onOpenChange, product }: ViewProductDialogProps) {
+export function ViewProductDialog({ isOpen, onOpenChange, product, onUpdate }: ViewProductDialogProps) {
     const { currencySymbol } = useContext(CurrencyContext);
+    const [isEditing, setIsEditing] = useState(false);
+    const [editableProduct, setEditableProduct] = useState<Partial<Product>>({});
+    const { toast } = useToast();
+
+    useEffect(() => {
+        if (product) {
+            setEditableProduct({
+                category: product.category,
+                location: product.location,
+            });
+        }
+        setIsEditing(false); // Reset editing state when dialog opens or product changes
+    }, [product, isOpen]);
 
     if (!product) return null;
+
+    const handleSave = () => {
+        const updatedProduct: Product = {
+            ...product,
+            ...editableProduct
+        };
+        onUpdate(updatedProduct);
+        setIsEditing(false);
+        toast({
+            title: "Producto Actualizado",
+            description: "Los cambios se han guardado correctamente.",
+        });
+    }
 
     const formatDate = (dateString: string) => {
         const date = new Date(dateString);
         const adjustedDate = new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
         return new Intl.DateTimeFormat('es-ES', { year: 'numeric', month: 'long', day: 'numeric' }).format(adjustedDate);
+    }
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setEditableProduct(prev => ({ ...prev, [name]: value }));
+    }
+
+    const handleSelectChange = (name: 'category' | 'location', value: string) => {
+        setEditableProduct(prev => ({ ...prev, [name]: value }));
     }
 
     return (
@@ -54,8 +96,23 @@ export function ViewProductDialog({ isOpen, onOpenChange, product }: ViewProduct
                     </div>
                     <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">
                         <div>
-                            <p className="font-medium text-muted-foreground">Categoría</p>
-                            <p>{product.category}</p>
+                            <Label className="font-medium text-muted-foreground">Categoría</Label>
+                            {isEditing ? (
+                                <Select onValueChange={(value) => handleSelectChange('category', value)} defaultValue={editableProduct.category}>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Selecciona una categoría" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                    {productCategories.map((cat) => (
+                                        <SelectItem key={cat} value={cat}>
+                                        {cat}
+                                        </SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
+                            ) : (
+                                <p>{product.category}</p>
+                            )}
                         </div>
                         <div>
                             <p className="font-medium text-muted-foreground">Stock</p>
@@ -67,11 +124,15 @@ export function ViewProductDialog({ isOpen, onOpenChange, product }: ViewProduct
                         </div>
                         <div>
                             <p className="font-medium text-muted-foreground">Precio Venta</p>
-                            <p>{currencySymbol}{product.price.toFixed(2)}</p>
+                            <p className="font-semibold text-green-600">{currencySymbol}{product.price.toFixed(2)}</p>
                         </div>
                          <div>
-                            <p className="font-medium text-muted-foreground">Ubicación</p>
-                            <p>{product.location}</p>
+                            <Label className="font-medium text-muted-foreground">Ubicación</Label>
+                             {isEditing ? (
+                                <Input name="location" value={editableProduct.location || ''} onChange={handleInputChange} />
+                             ) : (
+                                <p>{product.location}</p>
+                             )}
                         </div>
                         <div>
                             <p className="font-medium text-muted-foreground">Fecha de Compra</p>
@@ -86,10 +147,35 @@ export function ViewProductDialog({ isOpen, onOpenChange, product }: ViewProduct
                                 </NextLink>
                             </div>
                         )}
+                        {product.description && (
+                            <div className="col-span-2">
+                                <p className="font-medium text-muted-foreground">Detalles</p>
+                                <p className="text-muted-foreground">{product.description}</p>
+                            </div>
+                        )}
                     </div>
                 </div>
                 <DialogFooter>
-                    <Button onClick={() => onOpenChange(false)}>Cerrar</Button>
+                    {isEditing ? (
+                        <>
+                         <Button variant="ghost" onClick={() => setIsEditing(false)}>
+                            <X className="mr-2 h-4 w-4" />
+                            Cancelar
+                         </Button>
+                         <Button onClick={handleSave}>
+                            <Save className="mr-2 h-4 w-4" />
+                            Guardar
+                         </Button>
+                        </>
+                    ) : (
+                        <>
+                        <Button variant="outline" onClick={() => setIsEditing(true)}>
+                            <Edit className="mr-2 h-4 w-4"/>
+                            Editar
+                        </Button>
+                        <Button onClick={() => onOpenChange(false)}>Cerrar</Button>
+                        </>
+                    )}
                 </DialogFooter>
             </DialogContent>
         </Dialog>
