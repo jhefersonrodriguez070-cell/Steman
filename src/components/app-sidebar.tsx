@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -22,6 +21,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/flujotaller", label: "Flujo de trabajo", icon: Bot },
@@ -38,7 +38,7 @@ const secondaryNavItems = [
 
 export default function AppSidebar() {
   const pathname = usePathname();
-  const { isMobile } = useSidebar();
+  const { isMobile, state } = useSidebar();
 
   return (
     <>
@@ -56,8 +56,9 @@ export default function AppSidebar() {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.label}>
-              <Link href={item.href} asChild>
+              <Link href={item.href} passHref legacyBehavior>
                  <SidebarMenuButton
+                    as="a"
                     isActive={pathname === item.href}
                     tooltip={item.label}
                   >
@@ -74,8 +75,9 @@ export default function AppSidebar() {
         <SidebarMenu>
             {secondaryNavItems.map((item) => (
                 <SidebarMenuItem key={item.label}>
-                    <Link href={item.href} asChild>
+                    <Link href={item.href} passHref legacyBehavior>
                         <SidebarMenuButton
+                          as="a"
                           isActive={pathname === item.href}
                           tooltip={item.label}
                         >
@@ -91,7 +93,11 @@ export default function AppSidebar() {
                     <span>Ayuda</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-             {!isMobile && <SidebarPinButton />}
+             {!isMobile && (
+              <div className={cn("pt-2", state === 'collapsed' && "flex justify-center")}>
+                <SidebarPinButton />
+              </div>
+            )}
         </SidebarMenu>
       </div>
     </>
