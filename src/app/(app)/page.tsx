@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Wrench, PackageX, DollarSign, ArrowUpRight, BarChart3, Target, Edit } from "lucide-react";
+import { Wrench, PackageX, DollarSign, ArrowUpRight, BarChart3, Target, Edit, CheckCircle2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState, useContext } from "react";
@@ -81,6 +81,28 @@ export default function DashboardPage() {
             });
         }
     }
+    
+    const getWeeklyStats = () => {
+        const now = new Date();
+        const firstDayOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
+        const lastDayOfWeek = new Date(now.setDate(now.getDate() - now.getDay() + 6));
+        
+        firstDayOfWeek.setHours(0,0,0,0);
+        lastDayOfWeek.setHours(23,59,59,999);
+
+        const weeklyTickets = tickets.filter(ticket => {
+            const ticketDate = new Date(ticket.createdAt);
+            const adjustedTicketDate = new Date(ticketDate.valueOf() + ticketDate.getTimezoneOffset() * 60 * 1000);
+            return adjustedTicketDate >= firstDayOfWeek && adjustedTicketDate <= lastDayOfWeek;
+        });
+
+        const completed = weeklyTickets.filter(t => t.status === 'Completado').length;
+        const pending = weeklyTickets.filter(t => t.status !== 'Completado' && t.status !== 'Cancelado').length;
+        
+        return { completed, pending };
+    }
+
+    const weeklyStats = getWeeklyStats();
 
     return (
         <div className="flex flex-col gap-8">
@@ -91,7 +113,7 @@ export default function DashboardPage() {
             </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Ventas del Día</CardTitle>
@@ -113,6 +135,30 @@ export default function DashboardPage() {
                 <div className="text-2xl font-bold">{activeRepairs}</div>
                 <p className="text-xs text-muted-foreground">Tickets actualmente en progreso o revisión</p>
             </CardContent>
+            </Card>
+             <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Resumen Semanal</CardTitle>
+                    <BarChart3 className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                   <div className="space-y-2">
+                     <div className="flex items-center gap-2">
+                        <CheckCircle2 className="h-5 w-5 text-green-500"/>
+                        <div>
+                            <p className="text-lg font-bold">{weeklyStats.completed}</p>
+                            <p className="text-xs text-muted-foreground">Completadas</p>
+                        </div>
+                     </div>
+                      <div className="flex items-center gap-2">
+                        <AlertCircle className="h-5 w-5 text-amber-500"/>
+                        <div>
+                            <p className="text-lg font-bold">{weeklyStats.pending}</p>
+                            <p className="text-xs text-muted-foreground">Pendientes</p>
+                        </div>
+                     </div>
+                   </div>
+                </CardContent>
             </Card>
             <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
