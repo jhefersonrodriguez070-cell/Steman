@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useContext } from "react";
 import {
   Card,
   CardContent,
@@ -19,8 +22,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { CurrencyContext } from "@/context/currency-context";
+
 
 export default function ProductsPage() {
+  const { currency } = useContext(CurrencyContext);
+
   const getStockBadgeVariant = (stock: number) => {
     if (stock === 0) return "destructive";
     if (stock < 10) return "secondary";
@@ -96,7 +103,7 @@ export default function ProductsPage() {
               </CardDescription>
             </CardContent>
             <CardFooter className="flex items-center justify-between p-4 pt-0">
-              <p className="text-lg font-bold text-primary">${product.price.toFixed(2)}</p>
+              <p className="text-lg font-bold text-primary">{currency}{product.price.toFixed(2)}</p>
               <Button variant="outline" size="sm">
                 Ver Detalles
               </Button>

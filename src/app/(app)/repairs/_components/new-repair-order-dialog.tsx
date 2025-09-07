@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -46,6 +46,7 @@ import {
 } from "@/lib/data";
 import { PlusCircle } from "lucide-react";
 import { Combobox } from "./combobox";
+import { CurrencyContext } from "@/context/currency-context";
 
 const formSchema = z.object({
   customerName: z.string().min(1, "El nombre del cliente es requerido."),
@@ -74,6 +75,7 @@ export function NewRepairOrderDialog({
   onOpenChange,
 }: NewRepairOrderDialogProps) {
   const [autoClose, setAutoClose] = useState(true);
+  const { currency } = useContext(CurrencyContext);
 
   const form = useForm<NewRepairOrderFormValues>({
     resolver: zodResolver(formSchema),
@@ -288,7 +290,7 @@ export function NewRepairOrderDialog({
                             name="depositAmount"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Monto del Abono</FormLabel>
+                                <FormLabel>Monto del Abono ({currency})</FormLabel>
                                 <FormControl>
                                     <Input type="number" placeholder="0.00" {...field} value={field.value ?? ""} />
                                 </FormControl>
@@ -305,7 +307,7 @@ export function NewRepairOrderDialog({
                         name="repairCost"
                         render={({ field }) => (
                             <FormItem>
-                            <FormLabel>Coste de Reparación (USD)</FormLabel>
+                            <FormLabel>Coste de Reparación ({currency})</FormLabel>
                             <FormControl>
                                 <Input type="number" placeholder="Ej: 85.50" {...field} />
                             </FormControl>
@@ -356,5 +358,3 @@ export function NewRepairOrderDialog({
     </Dialog>
   );
 }
-
-    

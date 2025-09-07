@@ -1,11 +1,16 @@
 "use client"
 
+import { useContext } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Upload, Palette } from "lucide-react"
+import { Upload, Palette, Coins } from "lucide-react"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { CurrencyContext, currencies } from "@/context/currency-context"
 
 export default function SettingsPage() {
+  const { currency, setCurrency } = useContext(CurrencyContext);
+
   const colors = [
     { name: 'Default', bg: 'bg-sky-200', primary: 'bg-rose-400' },
     { name: 'Forest', bg: 'bg-emerald-900', primary: 'bg-amber-400' },
@@ -40,6 +45,34 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
       
+      <Separator />
+
+       <Card>
+        <CardHeader>
+          <CardTitle>Moneda del Taller</CardTitle>
+          <CardDescription>
+            Selecciona la moneda principal para todas las transacciones y reportes.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex items-center gap-4">
+          <Coins className="h-8 w-8 text-muted-foreground" />
+          <div className="w-64">
+            <Select value={currency} onValueChange={setCurrency}>
+              <SelectTrigger>
+                <SelectValue placeholder="Seleccionar moneda" />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(currencies).map(([key, value]) => (
+                  <SelectItem key={key} value={key}>
+                    {value.name} ({key})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+
       <Separator />
 
       <Card>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useContext } from "react";
 import Image from "next/image";
 import {
   Card,
@@ -17,6 +17,7 @@ import { Separator } from "@/components/ui/separator";
 import { products, type Product } from "@/lib/data";
 import { Search, PlusCircle, MinusCircle, X, Percent, Receipt } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { CurrencyContext } from "@/context/currency-context";
 
 type CartItem = {
   product: Product;
@@ -25,6 +26,7 @@ type CartItem = {
 
 export default function PosPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const { currency } = useContext(CurrencyContext);
 
   const addToCart = (product: Product) => {
     setCart((prevCart) => {
@@ -91,7 +93,7 @@ export default function PosPage() {
                     />
                     <div className="p-2">
                     <p className="text-xs font-medium truncate">{product.name}</p>
-                    <p className="text-sm font-semibold text-primary">${product.price.toFixed(2)}</p>
+                    <p className="text-sm font-semibold text-primary">{currency}{product.price.toFixed(2)}</p>
                     </div>
                 </Card>
                 ))}
@@ -138,7 +140,7 @@ export default function PosPage() {
                         </div>
                         <div className="text-right">
                         <p className="font-semibold">
-                            ${(item.product.price * item.quantity).toFixed(2)}
+                            {currency}{(item.product.price * item.quantity).toFixed(2)}
                         </p>
                         <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground" onClick={() => updateQuantity(item.product.id, 0)}>
                             <X className="h-4 w-4"/>
@@ -162,15 +164,15 @@ export default function PosPage() {
                 <div className="w-full space-y-2 text-sm">
                     <div className="flex justify-between">
                         <span>Subtotal</span>
-                        <span>${subtotal.toFixed(2)}</span>
+                        <span>{currency}{subtotal.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between">
                         <span>Impuestos (7%)</span>
-                        <span>${tax.toFixed(2)}</span>
+                        <span>{currency}{tax.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between font-bold text-lg">
                         <span>Total</span>
-                        <span>${total.toFixed(2)}</span>
+                        <span>{currency}{total.toFixed(2)}</span>
                     </div>
                 </div>
                 <Button size="lg" className="w-full" disabled={cart.length === 0}>

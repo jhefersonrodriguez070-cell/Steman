@@ -20,10 +20,12 @@ import { Wrench, PackageX, DollarSign, ArrowUpRight, BarChart3 } from "lucide-re
 import { repairTickets, products } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
+import { CurrencyContext } from "@/context/currency-context";
 
 export default function DashboardPage() {
     const [monthlySales, setMonthlySales] = useState(0);
+    const { currency } = useContext(CurrencyContext);
 
     useEffect(() => {
         // Simulate fetching last month's sales data
@@ -51,7 +53,7 @@ export default function DashboardPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${monthlySales.toLocaleString('es-ES', {minimumFractionDigits: 2})}</div>
+            <div className="text-2xl font-bold">{currency}{monthlySales.toLocaleString('es-ES', {minimumFractionDigits: 2})}</div>
             <p className="text-xs text-muted-foreground">
               Ventas generadas en el último mes
             </p>
