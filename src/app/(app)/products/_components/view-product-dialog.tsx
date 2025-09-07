@@ -13,6 +13,9 @@ import { Product } from "@/context/products-context";
 import { CurrencyContext } from "@/context/currency-context";
 import { useContext } from "react";
 import Image from "next/image";
+import { Link } from "lucide-react";
+import NextLink from "next/link";
+
 
 interface ViewProductDialogProps {
     isOpen: boolean;
@@ -27,7 +30,8 @@ export function ViewProductDialog({ isOpen, onOpenChange, product }: ViewProduct
 
     const formatDate = (dateString: string) => {
         const date = new Date(dateString);
-        return new Intl.DateTimeFormat('es-ES').format(date);
+        const adjustedDate = new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
+        return new Intl.DateTimeFormat('es-ES', { year: 'numeric', month: 'long', day: 'numeric' }).format(adjustedDate);
     }
 
     return (
@@ -73,6 +77,15 @@ export function ViewProductDialog({ isOpen, onOpenChange, product }: ViewProduct
                             <p className="font-medium text-muted-foreground">Fecha de Compra</p>
                             <p>{formatDate(product.createdAt)}</p>
                         </div>
+                         {product.purchaseLink && (
+                            <div className="col-span-2">
+                                <p className="font-medium text-muted-foreground">Link de Compra</p>
+                                <NextLink href={product.purchaseLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary hover:underline">
+                                    <Link className="h-3 w-3" />
+                                    <span className="truncate">{product.purchaseLink}</span>
+                                </NextLink>
+                            </div>
+                        )}
                     </div>
                 </div>
                 <DialogFooter>

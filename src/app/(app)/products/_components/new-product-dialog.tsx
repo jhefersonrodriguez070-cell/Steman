@@ -35,6 +35,7 @@ import { Product } from "@/context/products-context";
 import { generateUniqueId } from "@/lib/utils";
 import Image from "next/image";
 import { CurrencyContext } from "@/context/currency-context";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const formSchema = z.object({
   category: z.string().min(1, "La categoría es requerida."),
@@ -44,6 +45,7 @@ const formSchema = z.object({
   price: z.coerce.number().min(0, "El precio de venta debe ser un número positivo."),
   location: z.string().min(1, "La ubicación es requerida."),
   imageUrl: z.string().optional(),
+  purchaseLink: z.string().url("Debe ser un enlace válido.").optional().or(z.literal('')),
 });
 
 type NewProductFormValues = z.infer<typeof formSchema>;
@@ -105,112 +107,129 @@ export function NewProductDialog({ isOpen, onOpenChange, onSave }: NewProductDia
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="flex flex-col items-center gap-4">
-                <div className="w-32 h-32 bg-muted rounded-md flex items-center justify-center overflow-hidden">
-                    {imagePreview ? (
-                        <Image src={imagePreview} alt="Vista previa" width={128} height={128} className="object-cover h-full w-full" />
-                    ) : (
-                        <span className="text-xs text-muted-foreground">Foto</span>
-                    )}
+            <ScrollArea className="h-[60vh] pr-4">
+              <div className="space-y-4">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="w-32 h-32 bg-muted rounded-md flex items-center justify-center overflow-hidden">
+                        {imagePreview ? (
+                            <Image src={imagePreview} alt="Vista previa" width={128} height={128} className="object-cover h-full w-full" />
+                        ) : (
+                            <span className="text-xs text-muted-foreground">Foto</span>
+                        )}
+                    </div>
+                    <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                        <Upload className="mr-2 h-4 w-4"/>
+                        Subir Foto
+                    </Button>
+                    <Input type="file" ref={fileInputRef} onChange={handleImageChange} className="hidden" accept="image/*" />
                 </div>
-                <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
-                    <Upload className="mr-2 h-4 w-4"/>
-                    Subir Foto
-                </Button>
-                <Input type="file" ref={fileInputRef} onChange={handleImageChange} className="hidden" accept="image/*" />
-            </div>
 
-            <FormField
-              control={form.control}
-              name="category"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Categoría</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecciona una categoría" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {productCategories.map((cat) => (
-                        <SelectItem key={cat} value={cat}>
-                          {cat}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Nombre de la Refacción</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Ej: Pantalla iPhone 14 Pro" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="stock"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Stock Disponible</FormLabel>
-                  <FormControl>
-                    <Input type="number" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="invoicePrice"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Precio Factura ({currencySymbol})</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.01" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="price"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Precio Venta ({currencySymbol})</FormLabel>
-                    <FormControl>
-                      <Input type="number" step="0.01" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-             <FormField
-              control={form.control}
-              name="location"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Ubicación de Refacción</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Ej: Estante B-5" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                <FormField
+                  control={form.control}
+                  name="category"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Categoría</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecciona una categoría" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {productCategories.map((cat) => (
+                            <SelectItem key={cat} value={cat}>
+                              {cat}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nombre de la Refacción</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Ej: Pantalla iPhone 14 Pro" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="stock"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Stock Disponible</FormLabel>
+                      <FormControl>
+                        <Input type="number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="invoicePrice"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Precio Factura ({currencySymbol})</FormLabel>
+                        <FormControl>
+                          <Input type="number" step="0.01" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="price"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Precio Venta ({currencySymbol})</FormLabel>
+                        <FormControl>
+                          <Input type="number" step="0.01" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                 <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Ubicación de Refacción</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Ej: Estante B-5" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="purchaseLink"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Link de Compra (Opcional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="https://..." {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </ScrollArea>
             <DialogFooter>
               <Button type="submit">
                 <PlusCircle className="mr-2 h-4 w-4" />

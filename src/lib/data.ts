@@ -10,6 +10,7 @@ export type Product = {
   imageUrl: string;
   aiHint: string;
   createdAt: string;
+  purchaseLink?: string;
 };
 
 export const initialProducts: Product[] = [
