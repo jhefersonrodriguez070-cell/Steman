@@ -21,10 +21,10 @@ import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 
 const navItems = [
+    { href: "/", label: "Inicio" },
     { href: "/flujotaller", label: "Flujo de trabajo" },
-    { href: "/", label: "Dashboard" },
-    { href: "/products", label: "Productos" },
     { href: "/repairs", label: "Reparaciones" },
+    { href: "/products", label: "Productos" },
     { href: "/pos", label: "Punto de Venta" },
     { href: "/reports", label: "Informes" },
     { href: "/settings", label: "Ajustes" },
