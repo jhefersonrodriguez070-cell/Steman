@@ -87,10 +87,21 @@ export default function RepairsPage() {
 
   const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
+  const formatDate = (dateString: string) => {
+    const [year, month, day] = dateString.split('-').map(Number);
+    // The 'es-ES' locale uses day/month/year format.
+    return new Date(year, month - 1, day).toLocaleDateString('es-ES', {
+        timeZone: 'UTC', // Use UTC to avoid timezone shifts
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+    });
+};
+
   const availableMonths = useMemo(() => {
     const months = new Set<string>();
     tickets.forEach(ticket => {
-        const monthIndex = new Date(ticket.createdAt).getMonth();
+        const monthIndex = new Date(ticket.createdAt).getUTCMonth();
         months.add(`${monthIndex}`);
     });
     return Array.from(months).map(m => ({ value: m, label: monthNames[parseInt(m)]})).sort((a,b) => parseInt(a.value) - parseInt(b.value));
@@ -100,7 +111,7 @@ export default function RepairsPage() {
     if (filterMonth === 'all') {
       return tickets;
     }
-    return tickets.filter(ticket => new Date(ticket.createdAt).getMonth().toString() === filterMonth);
+    return tickets.filter(ticket => new Date(ticket.createdAt).getUTCMonth().toString() === filterMonth);
   }, [tickets, filterMonth]);
 
 
@@ -182,7 +193,7 @@ export default function RepairsPage() {
                   <TableCell className="py-1.5">{ticket.device}</TableCell>
                   <TableCell className="py-1.5">{ticket.technician}</TableCell>
                   <TableCell className="py-1.5">{getStatusBadge(ticket.status)}</TableCell>
-                  <TableCell className="py-1.5">{new Date(ticket.createdAt).toLocaleDateString('es-ES')}</TableCell>
+                  <TableCell className="py-1.5">{formatDate(ticket.createdAt)}</TableCell>
                   <TableCell className="py-1.5">{currencySymbol}{ticket.repairCost.toFixed(2)}</TableCell>
                   <TableCell className="py-1.5">{ticket.location}</TableCell>
                   <TableCell className="py-1.5">{ticket.depositAmount ? `${currencySymbol}${ticket.depositAmount.toFixed(2)}` : 'N/A'}</TableCell>
