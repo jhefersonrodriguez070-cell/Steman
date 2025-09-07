@@ -57,7 +57,7 @@ const formSchema = z.object({
   color: z.string().min(1, "El color es requerido."),
   status: z.string().min(1, "El estado es requerido."),
   paymentStatus: z.string().min(1, "El estado de valor es requerido."),
-  depositAmount: z.number().optional(),
+  depositAmount: z.coerce.number().optional(),
   repairCost: z.coerce.number().min(0, "El coste debe ser un número positivo."),
   location: z.string().min(1, "La ubicación es requerida."),
 });
@@ -86,6 +86,7 @@ export function NewRepairOrderDialog({
       status: "En cola de espera",
       paymentStatus: "PENDIENTE",
       repairCost: 0,
+      depositAmount: undefined,
       location: "NO UBICADO",
     },
   });
@@ -289,7 +290,7 @@ export function NewRepairOrderDialog({
                                 <FormItem>
                                 <FormLabel>Monto del Abono</FormLabel>
                                 <FormControl>
-                                    <Input type="number" placeholder="0.00" {...field} onChange={e => field.onChange(parseFloat(e.target.value))}/>
+                                    <Input type="number" placeholder="0.00" {...field} value={field.value ?? ""} />
                                 </FormControl>
                                 <FormMessage />
                                 </FormItem>
@@ -355,3 +356,5 @@ export function NewRepairOrderDialog({
     </Dialog>
   );
 }
+
+    
