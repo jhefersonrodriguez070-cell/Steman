@@ -4,7 +4,7 @@ import { useContext } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Upload, Palette, Coins } from "lucide-react"
+import { Upload, Palette, Coins, Save } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CurrencyContext, currencies } from "@/context/currency-context"
 
@@ -100,6 +100,13 @@ export default function SettingsPage() {
           </div>
         </CardContent>
       </Card>
+
+       <div className="mt-4 flex justify-end">
+        <Button size="lg">
+          <Save className="mr-2 h-5 w-5" />
+          Guardar Cambios
+        </Button>
+      </div>
 
     </div>
   )
