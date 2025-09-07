@@ -1,4 +1,3 @@
-
 "use client";
 import { useState } from "react";
 import {
@@ -12,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Wand2 } from "lucide-react";
 
-export default function FlujoTallerPage() {
+export default function FlujoDeTrabajoPage() {
   const [inputText, setInputText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [resultText, setResultText] = useState("");
@@ -29,7 +28,7 @@ export default function FlujoTallerPage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="font-headline text-3xl font-bold">FlujoTaller AI</h1>
+        <h1 className="font-headline text-3xl font-bold">Flujo de trabajo con IA</h1>
         <p className="text-muted-foreground">
           Genera flujos de trabajo y procesos para tu taller usando IA.
         </p>

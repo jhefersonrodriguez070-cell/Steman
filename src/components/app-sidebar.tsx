@@ -6,6 +6,8 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  useSidebar,
+  SidebarPinButton,
 } from "@/components/ui/sidebar";
 import {
   LayoutDashboard,
@@ -21,7 +23,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const navItems = [
-  { href: "/flujotaller", label: "FlujoTaller", icon: Bot },
+  { href: "/flujotaller", label: "Flujo de trabajo", icon: Bot },
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/products", label: "Productos", icon: PackageSearch },
   { href: "/repairs", label: "Reparaciones", icon: Wrench },
@@ -35,6 +37,7 @@ const secondaryNavItems = [
 
 export default function AppSidebar() {
   const pathname = usePathname();
+  const { isMobile } = useSidebar();
 
   return (
     <>
@@ -52,14 +55,15 @@ export default function AppSidebar() {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.label}>
-              <Link href={item.href} asChild>
-                <SidebarMenuButton
-                  isActive={pathname === item.href}
-                  tooltip={item.label}
-                >
-                  <item.icon />
-                  <span>{item.label}</span>
-                </SidebarMenuButton>
+              <Link href={item.href} passHref legacyBehavior>
+                 <SidebarMenuButton
+                    as="a"
+                    isActive={pathname === item.href}
+                    tooltip={item.label}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
           ))}
@@ -70,8 +74,9 @@ export default function AppSidebar() {
         <SidebarMenu>
             {secondaryNavItems.map((item) => (
                 <SidebarMenuItem key={item.label}>
-                    <Link href={item.href} asChild>
+                    <Link href={item.href} passHref legacyBehavior>
                         <SidebarMenuButton
+                          as="a"
                           isActive={pathname === item.href}
                           tooltip={item.label}
                         >
@@ -87,6 +92,7 @@ export default function AppSidebar() {
                     <span>Ayuda</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+             {!isMobile && <SidebarPinButton />}
         </SidebarMenu>
       </div>
     </>
