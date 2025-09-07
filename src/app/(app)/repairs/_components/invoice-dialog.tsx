@@ -37,6 +37,12 @@ import {
     return (
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-3xl">
+          <DialogHeader className="sr-only">
+             <DialogTitle>Factura de Reparación</DialogTitle>
+             <DialogDescription>
+                Detalles de la factura para la orden de reparación #{ticket.id}.
+             </DialogDescription>
+          </DialogHeader>
           <div className="printable-area p-8" id="invoice-to-print">
             <header className="flex justify-between items-start mb-8">
               <div>
