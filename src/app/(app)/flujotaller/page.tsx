@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { RepairTicket } from '@/lib/data';
 
 const processSteps = [
   "Verificación de Accesorios",
@@ -39,6 +40,7 @@ const processSteps = [
 
 export default function WorkflowPage() {
   const { activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess, advanceStep, updateProcessStatus } = useContext(WorkflowContext);
+  const { getTicketById, updateTicket } = useContext(RepairsContext);
   const [newOrderId, setNewOrderId] = useState('');
   const [isNewProcessDialogOpen, setIsNewProcessDialogOpen] = useState(false);
   const [isPausedListOpen, setIsPausedListOpen] = useState(false);
@@ -46,7 +48,6 @@ export default function WorkflowPage() {
   const [pauseReason, setPauseReason] = useState<"Falta de tiempo" | "Pendiente por repuesto">("Falta de tiempo");
   const [selectedProcessId, setSelectedProcessId] = useState<string | null>(null);
 
-  const { getTicketById } = useContext(RepairsContext);
   const { toast } = useToast();
 
   const handleAddProcess = () => {
@@ -100,13 +101,22 @@ export default function WorkflowPage() {
         advanceStep(processId);
     } else {
         updateProcessStatus(processId, 'rejected');
+        const ticket = getTicketById(processId);
+        if(ticket) {
+            const updatedTicket : RepairTicket = {...ticket, status: 'Cancelado'};
+            updateTicket(updatedTicket);
+        }
     }
   }
 
   const handleFinishProcess = (processId: string, repaired: boolean) => {
     updateProcessStatus(processId, repaired ? 'completed' : 'rejected');
-    // Here you would typically also update the main ticket status in RepairsContext
-    // For now, we just mark it as completed in the workflow.
+    const ticket = getTicketById(processId);
+    if(ticket) {
+        const finalStatus = repaired ? 'Completado' : 'Cancelado';
+        const updatedTicket: RepairTicket = {...ticket, status: finalStatus};
+        updateTicket(updatedTicket);
+    }
     toast({ title: 'Proceso finalizado', description: `La orden #${processId} ha sido marcada como terminada.`});
   }
 
