@@ -23,11 +23,15 @@ const initialWorkshopInfo: WorkshopInfo = {
 interface WorkshopContextType {
   workshopInfo: WorkshopInfo;
   setWorkshopInfo: React.Dispatch<React.SetStateAction<WorkshopInfo>>;
+  isEditing: boolean;
+  setIsEditing: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const WorkshopContext = createContext<WorkshopContextType>({
   workshopInfo: initialWorkshopInfo,
   setWorkshopInfo: () => {},
+  isEditing: false,
+  setIsEditing: () => {},
 });
 
 interface WorkshopProviderProps {
@@ -36,6 +40,7 @@ interface WorkshopProviderProps {
 
 export const WorkshopProvider = ({ children }: WorkshopProviderProps) => {
   const [workshopInfo, setWorkshopInfo] = useState<WorkshopInfo>(initialWorkshopInfo);
+  const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
     try {
@@ -50,7 +55,7 @@ export const WorkshopProvider = ({ children }: WorkshopProviderProps) => {
   }, []);
 
   return (
-    <WorkshopContext.Provider value={{ workshopInfo, setWorkshopInfo }}>
+    <WorkshopContext.Provider value={{ workshopInfo, setWorkshopInfo, isEditing, setIsEditing }}>
       {children}
     </WorkshopContext.Provider>
   );

@@ -19,6 +19,8 @@ import { Button } from "./ui/button";
 import { User, Settings, LogOut, Smartphone, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
+import { useContext } from "react";
+import { WorkshopContext } from "@/context/workshop-context";
 
 const navItems = [
     { href: "/", label: "Inicio" },
@@ -32,6 +34,8 @@ const navItems = [
 
 export default function AppHeader() {
   const pathname = usePathname();
+  const { workshopInfo } = useContext(WorkshopContext);
+
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
@@ -40,8 +44,12 @@ export default function AppHeader() {
           href="/"
           className="flex items-center gap-2 text-lg font-semibold md:text-base"
         >
-          <Smartphone className="h-6 w-6 text-primary" />
-          <span className="font-bold">TecnoTaller</span>
+          {workshopInfo.logo ? (
+            <img src={workshopInfo.logo} alt="Logo" className="h-7 w-7 object-contain" />
+          ) : (
+            <Smartphone className="h-6 w-6 text-primary" />
+          )}
+          <span className="font-bold">{workshopInfo.name}</span>
         </Link>
         {navItems.map((item) => (
           <Link
@@ -72,8 +80,12 @@ export default function AppHeader() {
               href="#"
               className="flex items-center gap-2 text-lg font-semibold"
             >
-              <Smartphone className="h-6 w-6 text-primary" />
-              <span className="font-bold">TecnoTaller</span>
+              {workshopInfo.logo ? (
+                <img src={workshopInfo.logo} alt="Logo" className="h-7 w-7 object-contain" />
+              ) : (
+                <Smartphone className="h-6 w-6 text-primary" />
+              )}
+              <span className="font-bold">{workshopInfo.name}</span>
             </Link>
             {navItems.map((item) => (
               <Link

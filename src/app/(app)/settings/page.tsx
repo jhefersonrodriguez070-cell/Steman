@@ -4,7 +4,7 @@ import { useState, useContext, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Upload, Palette, Coins, Save, UserPlus, Trash2, Building, Phone, MapPin, User, Mail } from "lucide-react"
+import { Upload, Palette, Coins, Save, UserPlus, Trash2, Edit, Check } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CurrencyContext, currencies } from "@/context/currency-context"
 import { useToast } from "@/hooks/use-toast"
@@ -75,7 +75,7 @@ const colorThemes = [
 
 export default function SettingsPage() {
   const { currency, setCurrency } = useContext(CurrencyContext);
-  const { workshopInfo, setWorkshopInfo } = useContext(WorkshopContext);
+  const { workshopInfo, setWorkshopInfo, isEditing, setIsEditing } = useContext(WorkshopContext);
   const { toast } = useToast();
   const [technicians, setTechnicians] = useState<string[]>([]);
   const [newTechnician, setNewTechnician] = useState("");
@@ -84,7 +84,11 @@ export default function SettingsPage() {
   useEffect(() => {
     const storedTechnicians = localStorage.getItem('technicians');
     if (storedTechnicians) {
-      setTechnicians(JSON.parse(storedTechnicians));
+      try {
+        setTechnicians(JSON.parse(storedTechnicians));
+      } catch {
+        setTechnicians(initialTechnicians);
+      }
     } else {
       setTechnicians(initialTechnicians);
     }
@@ -109,7 +113,9 @@ export default function SettingsPage() {
   }
 
   const handleLogoUploadClick = () => {
-    fileInputRef.current?.click();
+    if (isEditing) {
+        fileInputRef.current?.click();
+    }
   }
 
   const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -123,30 +129,36 @@ export default function SettingsPage() {
     }
   }
 
+  const handleApplyWorkshopChanges = () => {
+    localStorage.setItem('workshopInfo', JSON.stringify(workshopInfo));
+    setIsEditing(false);
+    toast({
+        title: "¡Éxito!",
+        description: "Datos del taller actualizados.",
+    });
+  }
+
   const applyTheme = (theme: typeof colorThemes[0]) => {
      const root = document.documentElement;
      Object.entries(theme.colors).forEach(([key, value]) => {
        root.style.setProperty(key, `hsl(${value})`);
      });
 
-     // To apply the theme correctly, we update the variables in globals.css but we will do it directly on the :root
-     // This is a simplified version, a more robust solution would update CSS variables in a more structured way
-      const rootStyle = getComputedStyle(root);
       const newColors = {
         '--background': theme.colors['--background'],
         '--foreground': theme.colors['--foreground'],
         '--card': theme.colors['--card'],
-        '--card-foreground': theme.colors['--foreground'], // Assuming same as foreground
-        '--popover': theme.colors['--card'], // Assuming same as card
-        '--popover-foreground': theme.colors['--foreground'], // Assuming same as foreground
+        '--card-foreground': theme.colors['--foreground'],
+        '--popover': theme.colors['--card'],
+        '--popover-foreground': theme.colors['--foreground'],
         '--primary': theme.colors['--primary'],
-        '--primary-foreground': '0 85% 20%', // Example, needs to be calculated
-        '--secondary': '60 100% 25%', // Example
-        '--secondary-foreground': '60 40% 95%', // Example
-        '--muted': '197 50% 90%', // Example
-        '--muted-foreground': '197 20% 45%', // Example
+        '--primary-foreground': '0 85% 20%',
+        '--secondary': '60 100% 25%',
+        '--secondary-foreground': '60 40% 95%',
+        '--muted': '197 50% 90%',
+        '--muted-foreground': '197 20% 45%',
         '--accent': theme.colors['--accent'],
-        '--accent-foreground': '51 100% 10%', // Example
+        '--accent-foreground': '51 100% 10%',
       };
       
       Object.entries(newColors).forEach(([key, value]) => {
@@ -156,7 +168,6 @@ export default function SettingsPage() {
 
   const handleSaveChanges = () => {
     localStorage.setItem('technicians', JSON.stringify(technicians));
-    localStorage.setItem('workshopInfo', JSON.stringify(workshopInfo));
     toast({
         title: "¡Éxito!",
         description: "Cambios guardados correctamente!",
@@ -181,10 +192,10 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent className="space-y-6">
             <div className="flex items-center gap-4">
-                <div className="w-24 h-24 bg-muted rounded-md flex items-center justify-center overflow-hidden">
+                <div className={cn("w-24 h-24 bg-muted rounded-md flex items-center justify-center overflow-hidden transition-all", isEditing && "ring-2 ring-primary ring-offset-2")}>
                     {workshopInfo.logo ? <img src={workshopInfo.logo} alt="Logo" className="object-cover h-full w-full" /> : <span className="text-muted-foreground text-xs">Logo</span>}
                 </div>
-                <Button variant="outline" onClick={handleLogoUploadClick}>
+                <Button variant="outline" onClick={handleLogoUploadClick} disabled={!isEditing}>
                     <Upload className="mr-2 h-4 w-4" />
                     Cambiar Logo
                 </Button>
@@ -193,26 +204,39 @@ export default function SettingsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                     <Label htmlFor="name">Nombre del Taller</Label>
-                    <Input id="name" name="name" value={workshopInfo.name} onChange={handleWorkshopInfoChange} placeholder="Ej: TecnoTaller" />
+                    <Input id="name" name="name" value={workshopInfo.name} onChange={handleWorkshopInfoChange} placeholder="Ej: TecnoTaller" disabled={!isEditing} />
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="ownerName">Nombre del Responsable</Label>
-                    <Input id="ownerName" name="ownerName" value={workshopInfo.ownerName} onChange={handleWorkshopInfoChange} placeholder="Ej: Juan Pérez" />
+                    <Input id="ownerName" name="ownerName" value={workshopInfo.ownerName} onChange={handleWorkshopInfoChange} placeholder="Ej: Juan Pérez" disabled={!isEditing}/>
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="phone">Teléfono</Label>
-                    <Input id="phone" name="phone" value={workshopInfo.phone} onChange={handleWorkshopInfoChange} placeholder="Ej: 911-234-5678" />
+                    <Input id="phone" name="phone" value={workshopInfo.phone} onChange={handleWorkshopInfoChange} placeholder="Ej: 911-234-5678" disabled={!isEditing}/>
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="address">Dirección y Ciudad</Label>
-                    <Input id="address" name="address" value={workshopInfo.address} onChange={handleWorkshopInfoChange} placeholder="Ej: Calle Ficticia 123, Ciudad" />
+                    <Input id="address" name="address" value={workshopInfo.address} onChange={handleWorkshopInfoChange} placeholder="Ej: Calle Ficticia 123, Ciudad" disabled={!isEditing}/>
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="socialMedia">Email o Red Social</Label>
-                    <Input id="socialMedia" name="socialMedia" value={workshopInfo.socialMedia} onChange={handleWorkshopInfoChange} placeholder="Ej: hola@tecnotaller.es" />
+                    <Input id="socialMedia" name="socialMedia" value={workshopInfo.socialMedia} onChange={handleWorkshopInfoChange} placeholder="Ej: hola@tecnotaller.es" disabled={!isEditing}/>
                 </div>
             </div>
         </CardContent>
+        <CardFooter>
+            {isEditing ? (
+                <Button onClick={handleApplyWorkshopChanges}>
+                    <Check className="mr-2 h-4 w-4" />
+                    Aplicar Cambios
+                </Button>
+            ) : (
+                <Button onClick={() => setIsEditing(true)}>
+                    <Edit className="mr-2 h-4 w-4" />
+                    Editar Datos
+                </Button>
+            )}
+        </CardFooter>
       </Card>
       
       <Separator />
@@ -343,7 +367,7 @@ export default function SettingsPage() {
        <div className="mt-4 flex justify-end">
         <Button size="lg" onClick={handleSaveChanges}>
           <Save className="mr-2 h-5 w-5" />
-          Guardar Cambios
+          Guardar Cambios Generales
         </Button>
       </div>
 
