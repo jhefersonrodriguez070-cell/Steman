@@ -1,0 +1,79 @@
+"use client";
+
+import {
+  SidebarContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+} from "@/components/ui/sidebar";
+import {
+  LayoutDashboard,
+  Wrench,
+  PackageSearch,
+  Store,
+  BarChart3,
+  CircleHelp,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const navItems = [
+  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/products", label: "Productos", icon: PackageSearch },
+  { href: "/repairs", label: "Reparaciones", icon: Wrench },
+  { href: "/pos", label: "Punto de Venta", icon: Store },
+  { href: "/reports", label: "Informes", icon: BarChart3 },
+];
+
+export default function AppSidebar() {
+  const pathname = usePathname();
+
+  return (
+    <>
+      <SidebarHeader>
+        <div className="flex items-center gap-2">
+          <Wrench className="h-8 w-8 text-primary" />
+          <div className="flex flex-col">
+            <h2 className="font-headline text-lg font-semibold">FlujoTaller</h2>
+            <p className="text-xs text-muted-foreground">Taller Mecánico</p>
+          </div>
+        </div>
+      </SidebarHeader>
+
+      <SidebarContent className="p-2">
+        <SidebarMenu>
+          {navItems.map((item) => (
+            <SidebarMenuItem key={item.href}>
+              <Link href={item.href} legacyBehavior passHref>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={item.label}
+                >
+                  <a>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </a>
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarContent>
+
+      <div className="mt-auto p-2">
+        <SidebarMenu>
+           <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Ayuda">
+                  <a href="#">
+                    <CircleHelp />
+                    <span>Ayuda</span>
+                  </a>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+        </SidebarMenu>
+      </div>
+    </>
+  );
+}

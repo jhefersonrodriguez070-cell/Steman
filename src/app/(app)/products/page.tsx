@@ -1,0 +1,109 @@
+import Image from "next/image";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { products } from "@/lib/data";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Search, PlusCircle } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+export default function ProductsPage() {
+  const getStockBadgeVariant = (stock: number) => {
+    if (stock === 0) return "destructive";
+    if (stock < 10) return "secondary";
+    return "default";
+  };
+
+  const getStockLabel = (stock: number) => {
+    if (stock === 0) return "Agotado";
+    if (stock < 10) return "Bajo Stock";
+    return "En Stock";
+  };
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h1 className="font-headline text-3xl font-bold">
+            Catálogo de Productos
+          </h1>
+          <p className="text-muted-foreground">
+            Explora y gestiona el inventario de repuestos.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+           <Button>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Añadir Producto
+            </Button>
+        </div>
+      </div>
+      
+      <div className="flex items-center gap-4">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input placeholder="Buscar por nombre o descripción..." className="pl-10" />
+        </div>
+        <Select>
+            <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Categoría" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="all">Todas</SelectItem>
+                <SelectItem value="filtros">Filtros</SelectItem>
+                <SelectItem value="frenos">Frenos</SelectItem>
+                <SelectItem value="motor">Motor</SelectItem>
+                <SelectItem value="suspension">Suspensión</SelectItem>
+            </SelectContent>
+        </Select>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {products.map((product) => (
+          <Card key={product.id} className="flex flex-col overflow-hidden transition-all hover:shadow-lg">
+            <CardHeader className="p-0">
+              <Image
+                src={product.imageUrl}
+                alt={product.name}
+                width={400}
+                height={300}
+                data-ai-hint={product.aiHint}
+                className="h-48 w-full object-cover"
+              />
+            </CardHeader>
+            <CardContent className="flex-1 p-4">
+              <div className="flex items-start justify-between">
+                <CardTitle className="text-base font-semibold leading-tight">{product.name}</CardTitle>
+                <Badge variant={getStockBadgeVariant(product.stock)}>
+                    {getStockLabel(product.stock)} ({product.stock})
+                </Badge>
+              </div>
+              <CardDescription className="mt-1 text-xs">
+                {product.description}
+              </CardDescription>
+            </CardContent>
+            <CardFooter className="flex items-center justify-between p-4 pt-0">
+              <p className="text-lg font-bold text-primary">${product.price.toFixed(2)}</p>
+              <Button variant="outline" size="sm">
+                Ver Detalles
+              </Button>
+            </CardFooter>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
