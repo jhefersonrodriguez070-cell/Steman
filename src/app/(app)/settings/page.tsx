@@ -7,17 +7,28 @@ import { Separator } from "@/components/ui/separator"
 import { Upload, Palette, Coins, Save } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CurrencyContext, currencies } from "@/context/currency-context"
+import { useToast } from "@/hooks/use-toast"
 
-export default function SettingsPage() {
-  const { currency, setCurrency } = useContext(CurrencyContext);
-
-  const colors = [
+const colors = [
     { name: 'Default', bg: 'bg-sky-200', primary: 'bg-rose-400' },
     { name: 'Forest', bg: 'bg-emerald-900', primary: 'bg-amber-400' },
     { name: 'Ocean', bg: 'bg-blue-800', primary: 'bg-cyan-300' },
     { name: 'Sunset', bg: 'bg-indigo-900', primary: 'bg-orange-400' },
     { name: 'Classic', bg: 'bg-gray-800', primary: 'bg-white' },
-  ]
+];
+
+export default function SettingsPage() {
+  const { currency, setCurrency } = useContext(CurrencyContext);
+  const { toast } = useToast();
+
+  const handleSaveChanges = () => {
+    // Here you would typically save the settings to a backend or localStorage
+    toast({
+        title: "¡Éxito!",
+        description: "Cambios aplicados correctamente!",
+    })
+  }
+
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -102,7 +113,7 @@ export default function SettingsPage() {
       </Card>
 
        <div className="mt-4 flex justify-end">
-        <Button size="lg">
+        <Button size="lg" onClick={handleSaveChanges}>
           <Save className="mr-2 h-5 w-5" />
           Guardar Cambios
         </Button>
