@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -34,7 +34,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import {
   commonFailures,
@@ -43,10 +42,12 @@ import {
   repairStatuses,
   paymentStatuses,
   deviceLocations,
+  RepairTicket,
 } from "@/lib/data";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Save } from "lucide-react";
 import { Combobox } from "./combobox";
 import { CurrencyContext } from "@/context/currency-context";
+import { generateUniqueId } from "@/lib/utils";
 
 const formSchema = z.object({
   customerName: z.string().min(1, "El nombre del cliente es requerido."),
@@ -68,36 +69,79 @@ type NewRepairOrderFormValues = z.infer<typeof formSchema>;
 interface NewRepairOrderDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  onSave: (data: RepairTicket) => void;
+  ticketToEdit?: RepairTicket | null;
 }
 
 export function NewRepairOrderDialog({
   isOpen,
   onOpenChange,
+  onSave,
+  ticketToEdit,
 }: NewRepairOrderDialogProps) {
   const [autoClose, setAutoClose] = useState(true);
   const { currencySymbol } = useContext(CurrencyContext);
 
+  const isEditing = !!ticketToEdit;
+
   const form = useForm<NewRepairOrderFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      customerName: "",
-      failures: [],
-      brand: "",
-      model: "",
-      color: "",
-      status: "En cola de espera",
-      paymentStatus: "PENDIENTE",
-      repairCost: 0,
-      depositAmount: undefined,
-      location: "NO UBICADO",
-    },
   });
-
+  
   const paymentStatus = form.watch("paymentStatus");
 
+  useEffect(() => {
+    if (isOpen) {
+        if (ticketToEdit) {
+            form.reset({
+                customerName: ticketToEdit.customer,
+                failures: ticketToEdit.issue.split(', '),
+                brand: ticketToEdit.device.split(' ')[0],
+                model: ticketToEdit.device.split(' ').slice(1).join(' '),
+                color: ticketToEdit.color,
+                status: ticketToEdit.status,
+                paymentStatus: ticketToEdit.paymentStatus,
+                repairCost: ticketToEdit.repairCost,
+                depositAmount: ticketToEdit.depositAmount,
+                location: ticketToEdit.location,
+            });
+        } else {
+            form.reset({
+                customerName: "",
+                failures: [],
+                brand: "",
+                model: "",
+                color: "",
+                status: "En cola de espera",
+                paymentStatus: "PENDIENTE",
+                repairCost: 0,
+                depositAmount: undefined,
+                location: "NO UBICADO",
+            });
+        }
+    }
+  }, [isOpen, ticketToEdit, form]);
+
+
   function onSubmit(data: NewRepairOrderFormValues) {
-    console.log(data);
-    if (autoClose) {
+    const newTicket: RepairTicket = {
+      id: ticketToEdit ? ticketToEdit.id : generateUniqueId().toString(),
+      customer: data.customerName,
+      device: `${data.brand} ${data.model}`,
+      technician: ticketToEdit ? ticketToEdit.technician : "Sin Asignar",
+      status: data.status as any,
+      createdAt: ticketToEdit ? ticketToEdit.createdAt : new Date().toISOString().split('T')[0],
+      issue: data.failures.join(', '),
+      color: data.color,
+      repairCost: data.repairCost,
+      location: data.location,
+      paymentStatus: data.paymentStatus as any,
+      depositAmount: data.depositAmount,
+    };
+    onSave(newTicket);
+    if (!isEditing && autoClose) {
+      onOpenChange(false);
+    } else if (isEditing) {
       onOpenChange(false);
     }
     form.reset();
@@ -107,9 +151,9 @@ export function NewRepairOrderDialog({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Crear Nueva Orden de Reparación</DialogTitle>
+          <DialogTitle>{isEditing ? 'Editar Orden de Reparación' : 'Crear Nueva Orden de Reparación'}</DialogTitle>
           <DialogDescription>
-            Completa los detalles para registrar una nueva orden de trabajo.
+           {isEditing ? 'Modifica los detalles de la orden existente.' : 'Completa los detalles para registrar una nueva orden de trabajo.'}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -140,7 +184,7 @@ export function NewRepairOrderDialog({
                         <FormLabel>Marca</FormLabel>
                         <Select
                           onValueChange={field.onChange}
-                          defaultValue={field.value}
+                          value={field.value}
                         >
                           <FormControl>
                             <SelectTrigger>
@@ -177,6 +221,67 @@ export function NewRepairOrderDialog({
                     )}
                   />
 
+                    <FormField
+                    control={form.control}
+                    name="failures"
+                    render={() => (
+                      <FormItem>
+                        <FormLabel>Falla(s) del Equipo</FormLabel>
+                        <FormDescription>
+                          Selecciona una o varias fallas comunes.
+                        </FormDescription>
+                        <ScrollArea className="h-40 rounded-md border">
+                        <div className="grid grid-cols-2 gap-4 p-4">
+                          {commonFailures.map((item) => (
+                            <FormField
+                              key={item.id}
+                              control={form.control}
+                              name="failures"
+                              render={({ field }) => {
+                                return (
+                                  <FormItem
+                                    key={item.id}
+                                    className="flex flex-row items-start space-x-3 space-y-0"
+                                  >
+                                    <FormControl>
+                                      <Checkbox
+                                        checked={field.value?.includes(
+                                          item.id
+                                        )}
+                                        onCheckedChange={(checked) => {
+                                          return checked
+                                            ? field.onChange([
+                                                ...(field.value || []),
+                                                item.id,
+                                              ])
+                                            : field.onChange(
+                                                (field.value || []).filter(
+                                                  (value) => value !== item.id
+                                                )
+                                              );
+                                        }}
+                                      />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">
+                                      {item.label}
+                                    </FormLabel>
+                                  </FormItem>
+                                );
+                              }}
+                            />
+                          ))}
+                        </div>
+                        </ScrollArea>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                </div>
+
+                {/* Columna 2 */}
+                <div className="space-y-6">
+                 
                   <FormField
                     control={form.control}
                     name="color"
@@ -212,63 +317,6 @@ export function NewRepairOrderDialog({
                         </FormItem>
                     )}
                     />
-                </div>
-
-                {/* Columna 2 */}
-                <div className="space-y-6">
-                  <FormField
-                    control={form.control}
-                    name="failures"
-                    render={() => (
-                      <FormItem>
-                        <FormLabel>Falla(s) del Equipo</FormLabel>
-                        <FormDescription>
-                          Selecciona una o varias fallas comunes.
-                        </FormDescription>
-                        <div className="grid grid-cols-2 gap-4 rounded-md border p-4 max-h-48 overflow-y-auto">
-                          {commonFailures.map((item) => (
-                            <FormField
-                              key={item.id}
-                              control={form.control}
-                              name="failures"
-                              render={({ field }) => {
-                                return (
-                                  <FormItem
-                                    key={item.id}
-                                    className="flex flex-row items-start space-x-3 space-y-0"
-                                  >
-                                    <FormControl>
-                                      <Checkbox
-                                        checked={field.value?.includes(
-                                          item.id
-                                        )}
-                                        onCheckedChange={(checked) => {
-                                          return checked
-                                            ? field.onChange([
-                                                ...field.value,
-                                                item.id,
-                                              ])
-                                            : field.onChange(
-                                                field.value?.filter(
-                                                  (value) => value !== item.id
-                                                )
-                                              );
-                                        }}
-                                      />
-                                    </FormControl>
-                                    <FormLabel className="font-normal">
-                                      {item.label}
-                                    </FormLabel>
-                                  </FormItem>
-                                );
-                              }}
-                            />
-                          ))}
-                        </div>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
                   
                   <FormField
                     control={form.control}
@@ -276,7 +324,7 @@ export function NewRepairOrderDialog({
                     render={({ field }) => (
                         <FormItem>
                         <FormLabel>Estado de la Orden</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                             <SelectTrigger>
                                 <SelectValue placeholder="Seleccionar estado" />
@@ -302,7 +350,7 @@ export function NewRepairOrderDialog({
                             <FormControl>
                                 <RadioGroup
                                 onValueChange={field.onChange}
-                                defaultValue={field.value}
+                                value={field.value}
                                 className="flex flex-wrap gap-x-4 gap-y-2"
                                 >
                                 {paymentStatuses.map(status => (
@@ -341,7 +389,7 @@ export function NewRepairOrderDialog({
                         render={({ field }) => (
                             <FormItem>
                             <FormLabel>Ubicación del Equipo</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl>
                                 <SelectTrigger>
                                     <SelectValue placeholder="Seleccionar ubicación" />
@@ -363,17 +411,19 @@ export function NewRepairOrderDialog({
               </div>
             </ScrollArea>
             <DialogFooter className="pt-6 pr-6">
-              <div className="flex items-center space-x-2">
-                <Switch
-                  id="auto-close"
-                  checked={autoClose}
-                  onCheckedChange={setAutoClose}
-                />
-                <Label htmlFor="auto-close">Cerrar al guardar</Label>
-              </div>
+                {!isEditing && (
+                    <div className="flex items-center space-x-2">
+                        <Switch
+                        id="auto-close"
+                        checked={autoClose}
+                        onCheckedChange={setAutoClose}
+                        />
+                        <Label htmlFor="auto-close">Cerrar al guardar</Label>
+                    </div>
+                )}
               <Button type="submit">
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Agregar Nueva Orden
+                {isEditing ? <Save className="mr-2 h-4 w-4" /> : <PlusCircle className="mr-2 h-4 w-4" />}
+                {isEditing ? 'Modificar Orden' : 'Agregar Nueva Orden'}
               </Button>
             </DialogFooter>
           </form>

@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Wrench, PackageX, DollarSign, ArrowUpRight, BarChart3 } from "lucide-react";
-import { repairTickets, products } from "@/lib/data";
+import { initialRepairTickets, products } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState, useContext } from "react";
@@ -32,7 +32,7 @@ export default function DashboardPage() {
         setMonthlySales(Math.floor(Math.random() * 5000) + 2500);
     }, []);
 
-  const activeRepairs = repairTickets.filter(
+  const activeRepairs = initialRepairTickets.filter(
     (t) => t.status === "En Progreso"
   ).length;
   const lowStockItems = products.filter((p) => p.stock < 10).length;
@@ -113,7 +113,7 @@ export default function DashboardPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {repairTickets.slice(0, 5).map((ticket) => (
+                {initialRepairTickets.slice(0, 5).map((ticket) => (
                   <TableRow key={ticket.id}>
                     <TableCell>
                       <div className="font-medium">{ticket.customer}</div>

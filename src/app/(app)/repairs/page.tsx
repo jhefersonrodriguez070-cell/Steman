@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useContext } from "react";
 import {
   Table,
   TableBody,
@@ -17,7 +17,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { repairTickets } from "@/lib/data";
+import { initialRepairTickets, RepairTicket } from "@/lib/data";
 import { Search, PlusCircle, MoreHorizontal } from "lucide-react";
 import {
   DropdownMenu,
@@ -27,26 +27,82 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { NewRepairOrderDialog } from "./_components/new-repair-order-dialog";
+import { ViewRepairOrderDialog } from "./_components/view-repair-order-dialog";
+import { InvoiceDialog } from "./_components/invoice-dialog";
+import { CurrencyContext } from "@/context/currency-context";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+  } from "@/components/ui/select"
 
 export default function RepairsPage() {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [tickets, setTickets] = useState<RepairTicket[]>(initialRepairTickets);
+  const [isNewOrderDialogOpen, setIsNewOrderDialogOpen] = useState(false);
+  const [isViewOrderDialogOpen, setIsViewOrderDialogOpen] = useState(false);
+  const [isInvoiceDialogOpen, setIsInvoiceDialogOpen] = useState(false);
+  const [selectedTicket, setSelectedTicket] = useState<RepairTicket | null>(null);
+  const [ticketToEdit, setTicketToEdit] = useState<RepairTicket | null>(null);
+  const [filterMonth, setFilterMonth] = useState<string>("all");
+  const { currencySymbol } = useContext(CurrencyContext);
+
+  const handleSaveTicket = (ticket: RepairTicket) => {
+    const existingIndex = tickets.findIndex(t => t.id === ticket.id);
+    if (existingIndex > -1) {
+      const updatedTickets = [...tickets];
+      updatedTickets[existingIndex] = ticket;
+      setTickets(updatedTickets);
+    } else {
+      setTickets(prevTickets => [ticket, ...prevTickets]);
+    }
+  };
+
+  const handleEdit = (ticket: RepairTicket) => {
+    setTicketToEdit(ticket);
+    setIsNewOrderDialogOpen(true);
+  };
+  
+  const handleViewDetails = (ticket: RepairTicket) => {
+    setSelectedTicket(ticket);
+    setIsViewOrderDialogOpen(true);
+  }
+
+  const handleGenerateInvoice = (ticket: RepairTicket) => {
+    setSelectedTicket(ticket);
+    setIsInvoiceDialogOpen(true);
+  }
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "Pendiente":
-        return <Badge variant="outline">{status}</Badge>;
-      case "En Progreso":
-        return <Badge variant="default">{status}</Badge>;
-      case "En Revisión":
-        return <Badge variant="secondary">{status}</Badge>;
-      case "Completado":
-        return <Badge variant="secondary" className="bg-green-600 text-white">{status}</Badge>;
-      case "Cancelado":
-        return <Badge variant="destructive">{status}</Badge>;
-      default:
-        return <Badge>{status}</Badge>;
+      case "Pendiente": return <Badge variant="outline">{status}</Badge>;
+      case "En Progreso": return <Badge variant="default">{status}</Badge>;
+      case "En Revisión": return <Badge variant="secondary">{status}</Badge>;
+      case "Completado": return <Badge variant="secondary" className="bg-green-600 text-white">{status}</Badge>;
+      case "Cancelado": return <Badge variant="destructive">{status}</Badge>;
+      default: return <Badge>{status}</Badge>;
     }
   };
+
+  const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+  const availableMonths = useMemo(() => {
+    const months = new Set<string>();
+    tickets.forEach(ticket => {
+        const monthIndex = new Date(ticket.createdAt).getMonth();
+        months.add(`${monthIndex}`);
+    });
+    return Array.from(months).map(m => ({ value: m, label: monthNames[parseInt(m)]})).sort((a,b) => parseInt(a.value) - parseInt(b.value));
+  }, [tickets]);
+
+  const filteredTickets = useMemo(() => {
+    if (filterMonth === 'all') {
+      return tickets;
+    }
+    return tickets.filter(ticket => new Date(ticket.createdAt).getMonth().toString() === filterMonth);
+  }, [tickets, filterMonth]);
+
 
   return (
     <div className="flex flex-col gap-8">
@@ -59,13 +115,28 @@ export default function RepairsPage() {
             Crea, rastrea y actualiza las órdenes de trabajo para dispositivos.
           </p>
         </div>
-        <Button onClick={() => setIsDialogOpen(true)}>
+        <Button onClick={() => { setTicketToEdit(null); setIsNewOrderDialogOpen(true); }}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Nueva Orden
         </Button>
       </div>
 
-       <NewRepairOrderDialog isOpen={isDialogOpen} onOpenChange={setIsDialogOpen} />
+       <NewRepairOrderDialog 
+        isOpen={isNewOrderDialogOpen} 
+        onOpenChange={setIsNewOrderDialogOpen}
+        onSave={handleSaveTicket}
+        ticketToEdit={ticketToEdit}
+       />
+       <ViewRepairOrderDialog 
+        isOpen={isViewOrderDialogOpen}
+        onOpenChange={setIsViewOrderDialogOpen}
+        ticket={selectedTicket}
+       />
+        <InvoiceDialog
+            isOpen={isInvoiceDialogOpen}
+            onOpenChange={setIsInvoiceDialogOpen}
+            ticket={selectedTicket}
+        />
 
       <Card>
         <CardHeader>
@@ -74,33 +145,48 @@ export default function RepairsPage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input placeholder="Buscar por cliente, dispositivo o ID..." className="pl-10" />
                 </div>
+                <Select value={filterMonth} onValueChange={setFilterMonth}>
+                    <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Filtrar por mes" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Todos los meses</SelectItem>
+                        {availableMonths.map(month => (
+                             <SelectItem key={month.value} value={month.value}>{month.label}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
             </div>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Orden ID</TableHead>
-                <TableHead>Cliente</TableHead>
-                <TableHead>Dispositivo</TableHead>
-                <TableHead>Técnico</TableHead>
-                <TableHead>Problema</TableHead>
-                <TableHead>Fecha</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead className="text-right">Acciones</TableHead>
+                <TableHead className="py-2">Orden</TableHead>
+                <TableHead className="py-2">Cliente</TableHead>
+                <TableHead className="py-2">Dispositivo</TableHead>
+                <TableHead className="py-2">Técnico</TableHead>
+                <TableHead className="py-2">Estado</TableHead>
+                <TableHead className="py-2">Fecha</TableHead>
+                <TableHead className="py-2">Coste</TableHead>
+                <TableHead className="py-2">Ubicación</TableHead>
+                <TableHead className="py-2">Abono</TableHead>
+                <TableHead className="py-2 text-right">Acciones</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {repairTickets.map((ticket) => (
+              {filteredTickets.slice(0, 15).map((ticket) => (
                 <TableRow key={ticket.id}>
-                  <TableCell className="font-medium">{ticket.id}</TableCell>
-                  <TableCell>{ticket.customer}</TableCell>
-                  <TableCell>{ticket.device}</TableCell>
-                  <TableCell>{ticket.technician}</TableCell>
-                  <TableCell className="max-w-[200px] truncate">{ticket.issue}</TableCell>
-                  <TableCell>{ticket.createdAt}</TableCell>
-                  <TableCell>{getStatusBadge(ticket.status)}</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="font-medium py-1.5">{ticket.id}</TableCell>
+                  <TableCell className="py-1.5">{ticket.customer}</TableCell>
+                  <TableCell className="py-1.5">{ticket.device}</TableCell>
+                  <TableCell className="py-1.5">{ticket.technician}</TableCell>
+                  <TableCell className="py-1.5">{getStatusBadge(ticket.status)}</TableCell>
+                  <TableCell className="py-1.5">{new Date(ticket.createdAt).toLocaleDateString()}</TableCell>
+                  <TableCell className="py-1.5">{currencySymbol}{ticket.repairCost.toFixed(2)}</TableCell>
+                  <TableCell className="py-1.5">{ticket.location}</TableCell>
+                  <TableCell className="py-1.5">{ticket.depositAmount ? `${currencySymbol}${ticket.depositAmount.toFixed(2)}` : 'N/A'}</TableCell>
+                  <TableCell className="text-right py-1.5">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon">
@@ -109,9 +195,9 @@ export default function RepairsPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                        <DropdownMenuItem>Ver Detalles</DropdownMenuItem>
-                        <DropdownMenuItem>Editar Orden</DropdownMenuItem>
-                        <DropdownMenuItem>Generar Factura</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleViewDetails(ticket)}>Ver Detalles</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEdit(ticket)}>Editar Orden</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleGenerateInvoice(ticket)}>Generar Factura</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
