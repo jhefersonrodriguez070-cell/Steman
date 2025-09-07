@@ -20,7 +20,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const navItems = [
-  { href: "/", label: "FlujoTaller", icon: Wrench },
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/products", label: "Productos", icon: PackageSearch },
   { href: "/repairs", label: "Reparaciones", icon: Wrench },
@@ -50,7 +49,7 @@ export default function AppSidebar() {
       <SidebarContent className="p-2">
         <SidebarMenu>
           {navItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
+            <SidebarMenuItem key={item.label}>
               <Link href={item.href} asChild>
                 <SidebarMenuButton
                   isActive={pathname === item.href}
@@ -68,7 +67,7 @@ export default function AppSidebar() {
       <div className="mt-auto p-2">
         <SidebarMenu>
             {secondaryNavItems.map((item) => (
-                <SidebarMenuItem key={item.href}>
+                <SidebarMenuItem key={item.label}>
                     <Link href={item.href} asChild>
                         <SidebarMenuButton
                           isActive={pathname === item.href}
@@ -81,11 +80,9 @@ export default function AppSidebar() {
                 </SidebarMenuItem>
             ))}
            <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Ayuda">
-                  <a>
+                <SidebarMenuButton tooltip="Ayuda">
                     <CircleHelp />
                     <span>Ayuda</span>
-                  </a>
                 </SidebarMenuButton>
               </SidebarMenuItem>
         </SidebarMenu>
