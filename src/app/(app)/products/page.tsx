@@ -75,10 +75,11 @@ export default function ProductsPage() {
   }
 
   const handleCopyToClipboard = (id: string) => {
-    navigator.clipboard.writeText(id);
+    const numericId = id.split('-')[1] || id;
+    navigator.clipboard.writeText(numericId);
     toast({
       title: "ID Copiado",
-      description: `El ID "${id}" ha sido copiado al portapapeles.`,
+      description: `El ID "${numericId}" ha sido copiado al portapapeles.`,
     })
   }
 
@@ -192,4 +193,5 @@ export default function ProductsPage() {
     </div>
   );
 }
+
 
