@@ -24,6 +24,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 const processSteps = [
   "Verificación de Accesorios",
