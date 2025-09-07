@@ -1,7 +1,8 @@
+
 "use client";
 
 import Image from "next/image";
-import { useContext, useState } from "react";
+import { useContext, useState, useMemo } from "react";
 import {
   Card,
   CardContent,
@@ -34,8 +35,25 @@ export default function ProductsPage() {
   const [isViewProductDialogOpen, setIsViewProductDialogOpen] = useState(false);
   const [isBarcodeDialogOpen, setIsBarcodeDialogOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
 
   const categories = Array.from(new Set(products.map(p => p.category)));
+
+  const filteredProducts = useMemo(() => {
+    return products
+      .filter((product) => {
+        if (selectedCategory === "all") return true;
+        return product.category === selectedCategory;
+      })
+      .filter((product) => {
+        const term = searchTerm.toLowerCase();
+        return (
+          product.name.toLowerCase().includes(term) ||
+          product.id.toLowerCase().includes(term)
+        );
+      });
+  }, [products, searchTerm, selectedCategory]);
 
   const getStockBadgeVariant = (stock: number) => {
     if (stock === 0) return "destructive";
@@ -79,9 +97,14 @@ export default function ProductsPage() {
       <div className="flex items-center gap-4">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Buscar por nombre o modelo compatible..." className="pl-10" />
+          <Input 
+            placeholder="Buscar por nombre o ID..." 
+            className="pl-10" 
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
         </div>
-        <Select>
+        <Select value={selectedCategory} onValueChange={setSelectedCategory}>
             <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder="Categoría" />
             </SelectTrigger>
@@ -95,7 +118,7 @@ export default function ProductsPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {products.map((product) => (
+        {filteredProducts.map((product) => (
           <Card key={product.id} className="flex flex-col overflow-hidden transition-all hover:shadow-lg">
             <CardHeader className="p-0">
               <Image
