@@ -20,6 +20,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const navItems = [
+  { href: "/", label: "FlujoTaller", icon: Wrench },
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/products", label: "Productos", icon: PackageSearch },
   { href: "/repairs", label: "Reparaciones", icon: Wrench },
