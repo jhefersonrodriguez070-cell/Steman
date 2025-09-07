@@ -38,16 +38,16 @@ export default function ProductsPage() {
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="font-headline text-3xl font-bold">
-            Catálogo de Productos
+            Catálogo de Repuestos
           </h1>
           <p className="text-muted-foreground">
-            Explora y gestiona el inventario de repuestos.
+            Explora y gestiona el inventario de repuestos para celulares.
           </p>
         </div>
         <div className="flex items-center gap-2">
            <Button>
               <PlusCircle className="mr-2 h-4 w-4" />
-              Añadir Producto
+              Añadir Repuesto
             </Button>
         </div>
       </div>
@@ -55,7 +55,7 @@ export default function ProductsPage() {
       <div className="flex items-center gap-4">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Buscar por nombre o descripción..." className="pl-10" />
+          <Input placeholder="Buscar por nombre o modelo compatible..." className="pl-10" />
         </div>
         <Select>
             <SelectTrigger className="w-[180px]">
@@ -63,10 +63,10 @@ export default function ProductsPage() {
             </SelectTrigger>
             <SelectContent>
                 <SelectItem value="all">Todas</SelectItem>
-                <SelectItem value="filtros">Filtros</SelectItem>
-                <SelectItem value="frenos">Frenos</SelectItem>
-                <SelectItem value="motor">Motor</SelectItem>
-                <SelectItem value="suspension">Suspensión</SelectItem>
+                <SelectItem value="pantallas">Pantallas</SelectItem>
+                <SelectItem value="baterias">Baterías</SelectItem>
+                <SelectItem value="camaras">Cámaras</SelectItem>
+                <SelectItem value="componentes">Componentes</SelectItem>
             </SelectContent>
         </Select>
       </div>

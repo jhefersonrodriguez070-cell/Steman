@@ -30,7 +30,7 @@ export default function RepairsPage() {
       case "Pendiente":
         return <Badge variant="outline">{status}</Badge>;
       case "En Progreso":
-        return <Badge variant="destructive">{status}</Badge>;
+        return <Badge variant="default">{status}</Badge>;
       case "Completado":
         return <Badge variant="secondary" className="bg-green-600 text-white">{status}</Badge>;
       case "Cancelado":
@@ -45,15 +45,15 @@ export default function RepairsPage() {
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="font-headline text-3xl font-bold">
-            Tickets de Reparación
+            Órdenes de Reparación
           </h1>
           <p className="text-muted-foreground">
-            Crea, rastrea y actualiza las órdenes de trabajo.
+            Crea, rastrea y actualiza las órdenes de trabajo para dispositivos.
           </p>
         </div>
         <Button>
           <PlusCircle className="mr-2 h-4 w-4" />
-          Nuevo Ticket
+          Nueva Orden
         </Button>
       </div>
 
@@ -62,7 +62,7 @@ export default function RepairsPage() {
             <div className="flex items-center gap-4">
                 <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Buscar por cliente, vehículo o ID..." className="pl-10" />
+                <Input placeholder="Buscar por cliente, dispositivo o ID..." className="pl-10" />
                 </div>
             </div>
         </CardHeader>
@@ -70,11 +70,11 @@ export default function RepairsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Ticket ID</TableHead>
+                <TableHead>Orden ID</TableHead>
                 <TableHead>Cliente</TableHead>
-                <TableHead>Vehículo</TableHead>
+                <TableHead>Dispositivo</TableHead>
                 <TableHead>Técnico</TableHead>
-                <TableHead>Servicio</TableHead>
+                <TableHead>Problema</TableHead>
                 <TableHead>Fecha</TableHead>
                 <TableHead>Estado</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
@@ -85,9 +85,9 @@ export default function RepairsPage() {
                 <TableRow key={ticket.id}>
                   <TableCell className="font-medium">{ticket.id}</TableCell>
                   <TableCell>{ticket.customer}</TableCell>
-                  <TableCell>{ticket.vehicle}</TableCell>
+                  <TableCell>{ticket.device}</TableCell>
                   <TableCell>{ticket.technician}</TableCell>
-                  <TableCell className="max-w-[200px] truncate">{ticket.service}</TableCell>
+                  <TableCell className="max-w-[200px] truncate">{ticket.issue}</TableCell>
                   <TableCell>{ticket.createdAt}</TableCell>
                   <TableCell>{getStatusBadge(ticket.status)}</TableCell>
                   <TableCell className="text-right">
@@ -100,7 +100,7 @@ export default function RepairsPage() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Acciones</DropdownMenuLabel>
                         <DropdownMenuItem>Ver Detalles</DropdownMenuItem>
-                        <DropdownMenuItem>Editar Ticket</DropdownMenuItem>
+                        <DropdownMenuItem>Editar Orden</DropdownMenuItem>
                         <DropdownMenuItem>Generar Factura</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

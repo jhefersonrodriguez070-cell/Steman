@@ -68,14 +68,14 @@ export default function PosPage() {
         <div className="flex-shrink-0">
           <h1 className="font-headline text-3xl font-bold">Punto de Venta</h1>
           <p className="text-muted-foreground">
-            Gestiona transacciones de venta de repuestos.
+            Gestiona transacciones de venta de repuestos y accesorios.
           </p>
         </div>
         <div className="grid flex-1 grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2 flex flex-col gap-4">
             <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Buscar producto..." className="pl-10" />
+                <Input placeholder="Buscar repuesto..." className="pl-10" />
             </div>
             <ScrollArea className="flex-1 rounded-md border">
             <div className="grid grid-cols-2 gap-4 p-4 md:grid-cols-3 lg:grid-cols-4">

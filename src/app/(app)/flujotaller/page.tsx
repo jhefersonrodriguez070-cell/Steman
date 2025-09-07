@@ -30,7 +30,7 @@ export default function FlujoDeTrabajoPage() {
       <div>
         <h1 className="font-headline text-3xl font-bold">Flujo de trabajo con IA</h1>
         <p className="text-muted-foreground">
-          Genera flujos de trabajo y procesos para tu taller usando IA.
+          Genera flujos de trabajo y procesos para tu taller de reparación de celulares usando IA.
         </p>
       </div>
 
@@ -43,7 +43,7 @@ export default function FlujoDeTrabajoPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <Textarea
-            placeholder="Ej: 'Crear un proceso estándar para la recepción de vehículos, desde que el cliente llega hasta que se le entrega el presupuesto...'"
+            placeholder="Ej: 'Crear un proceso para el diagnóstico de un celular que no enciende, desde la recepción hasta el presupuesto...'"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             className="h-32"

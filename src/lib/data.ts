@@ -10,33 +10,33 @@ export type Product = {
 };
 
 export const products: Product[] = [
-  { id: 'prod-001', name: 'Filtro de Aceite', description: 'Filtro de aceite para motor 2.0L', price: 15.99, stock: 45, category: 'Filtros', imageUrl: 'https://picsum.photos/400/300', aiHint: 'car filter' },
-  { id: 'prod-002', name: 'Pastillas de Freno', description: 'Juego de pastillas de freno delanteras de cerámica', price: 45.50, stock: 22, category: 'Frenos', imageUrl: 'https://picsum.photos/400/300', aiHint: 'brake pads' },
-  { id: 'prod-003', name: 'Bujía de Iridio', description: 'Bujía de alto rendimiento para mayor eficiencia', price: 9.75, stock: 150, category: 'Motor', imageUrl: 'https://picsum.photos/400/300', aiHint: 'spark plug' },
-  { id: 'prod-004', name: 'Amortiguador Delantero', description: 'Amortiguador de gas para suspensión delantera', price: 89.99, stock: 15, category: 'Suspensión', imageUrl: 'https://picsum.photos/400/300', aiHint: 'shock absorber' },
-  { id: 'prod-005', name: 'Batería 12V 650CCA', description: 'Batería de arranque para todo clima', price: 120.00, stock: 8, category: 'Eléctrico', imageUrl: 'https://picsum.photos/400/300', aiHint: 'car battery' },
-  { id: 'prod-006', name: 'Aceite Sintético 5W-30', description: 'Galón de aceite de motor sintético', price: 35.25, stock: 30, category: 'Fluidos', imageUrl: 'https://picsum.photos/400/300', aiHint: 'motor oil' },
-  { id: 'prod-007', name: 'Neumático 205/55R16', description: 'Neumático para toda estación de alto rendimiento', price: 95.00, stock: 18, category: 'Neumáticos', imageUrl: 'https://picsum.photos/400/300', aiHint: 'car tire' },
-  { id: 'prod-008', name: 'Correa de Distribución', description: 'Kit de correa de distribución y bomba de agua', price: 155.00, stock: 5, category: 'Motor', imageUrl: 'https://picsum.photos/400/300', aiHint: 'timing belt' },
+  { id: 'prod-001', name: 'Pantalla iPhone 13', description: 'Pantalla de reemplazo OLED para iPhone 13', price: 95.99, stock: 25, category: 'Pantallas', imageUrl: 'https://picsum.photos/400/300', aiHint: 'phone screen' },
+  { id: 'prod-002', name: 'Batería Samsung S21', description: 'Batería de Li-Ion de 4000mAh para Samsung Galaxy S21', price: 45.50, stock: 40, category: 'Baterías', imageUrl: 'https://picsum.photos/400/300', aiHint: 'phone battery' },
+  { id: 'prod-003', name: 'Cámara Trasera Pixel 6', description: 'Módulo de cámara trasera principal para Google Pixel 6', price: 79.75, stock: 18, category: 'Cámaras', imageUrl: 'https://picsum.photos/400/300', aiHint: 'phone camera' },
+  { id: 'prod-004', name: 'Puerto de Carga USB-C', description: 'Puerto de carga genérico USB-C para varios modelos', price: 12.99, stock: 85, category: 'Componentes', imageUrl: 'https://picsum.photos/400/300', aiHint: 'charging port' },
+  { id: 'prod-005', name: 'Kit de Herramientas', description: 'Kit básico de 12 piezas para reparación de celulares', price: 19.99, stock: 32, category: 'Herramientas', imageUrl: 'https://picsum.photos/400/300', aiHint: 'tool kit' },
+  { id: 'prod-006', name: 'Adhesivo B-7000', description: 'Tubo de adhesivo para sellado de pantallas y tapas', price: 5.25, stock: 120, category: 'Insumos', imageUrl: 'https://picsum.photos/400/300', aiHint: 'glue tube' },
+  { id: 'prod-007', name: 'Tapa Trasera iPhone 12', description: 'Tapa de vidrio trasera para iPhone 12 color azul', price: 25.00, stock: 15, category: 'Componentes', imageUrl: 'https://picsum.photos/400/300', aiHint: 'phone back' },
+  { id: 'prod-008', name: 'Flex de Encendido Universal', description: 'Flex de botón de encendido compatible con varios modelos', price: 8.50, stock: 60, category: 'Componentes', imageUrl: 'https://picsum.photos/400/300', aiHint: 'flex cable' },
 ];
 
 export type RepairTicket = {
   id: string;
   customer: string;
-  vehicle: string;
+  device: string;
   technician: string;
   status: 'Pendiente' | 'En Progreso' | 'Completado' | 'Cancelado';
   createdAt: string;
-  service: string;
+  issue: string;
 };
 
 export const repairTickets: RepairTicket[] = [
-  { id: 'T-58291', customer: 'Ana Torres', vehicle: 'Toyota Corolla 2018', technician: 'Carlos Ruiz', status: 'Completado', createdAt: '2024-07-15', service: 'Cambio de aceite y filtros' },
-  { id: 'T-58292', customer: 'Luis Jiménez', vehicle: 'Ford F-150 2020', technician: 'Maria Solis', status: 'En Progreso', createdAt: '2024-07-18', service: 'Reemplazo de pastillas de freno' },
-  { id: 'T-58293', customer: 'Sofia Castro', vehicle: 'Honda Civic 2019', technician: 'Carlos Ruiz', status: 'Pendiente', createdAt: '2024-07-20', service: 'Diagnóstico de motor' },
-  { id: 'T-58294', customer: 'Pedro Vargas', vehicle: 'Nissan Sentra 2015', technician: 'Sin Asignar', status: 'Pendiente', createdAt: '2024-07-21', service: 'Revisión de suspensión' },
-  { id: 'T-58295', customer: 'Elena Mendoza', vehicle: 'Chevrolet Equinox 2021', technician: 'Maria Solis', status: 'En Progreso', createdAt: '2024-07-21', service: 'Alineación y balanceo' },
-  { id: 'T-58296', customer: 'Jorge Diaz', vehicle: 'Hyundai Elantra 2022', technician: 'Carlos Ruiz', status: 'Completado', createdAt: '2024-07-12', service: 'Servicio de mantenimiento 30,000km' },
+  { id: 'T-58291', customer: 'Ana Torres', device: 'iPhone 13 Pro', technician: 'Carlos Ruiz', status: 'Completado', createdAt: '2024-07-15', issue: 'Cambio de pantalla rota' },
+  { id: 'T-58292', customer: 'Luis Jiménez', device: 'Samsung Galaxy S22', technician: 'Maria Solis', status: 'En Progreso', createdAt: '2024-07-18', issue: 'Reemplazo de batería' },
+  { id: 'T-58293', customer: 'Sofia Castro', device: 'Google Pixel 7', technician: 'Carlos Ruiz', status: 'Pendiente', createdAt: '2024-07-20', issue: 'Diagnóstico de puerto de carga' },
+  { id: 'T-58294', customer: 'Pedro Vargas', device: 'Xiaomi Redmi Note 11', technician: 'Sin Asignar', status: 'Pendiente', createdAt: '2024-07-21', issue: 'No enciende' },
+  { id: 'T-58295', customer: 'Elena Mendoza', device: 'iPhone X', technician: 'Maria Solis', status: 'En Progreso', createdAt: '2024-07-21', issue: 'Cambio de cámara trasera' },
+  { id: 'T-58296', customer: 'Jorge Diaz', device: 'Motorola G Power', technician: 'Carlos Ruiz', status: 'Completado', createdAt: '2024-07-12', issue: 'Micrófono no funciona' },
 ];
 
 export const salesData = [
@@ -48,19 +48,18 @@ export const salesData = [
     { month: "Junio", total: Math.floor(Math.random() * 5000) + 1000 },
 ];
 
-export const initialSalesReport = `Informe de Ventas - Primer Semestre 2024
+export const initialSalesReport = `Informe de Ventas de Repuestos - Primer Semestre 2024
 
 Resumen General:
-Las ventas totales para el primer semestre alcanzaron los $18,550. Se observó un crecimiento constante en los primeros cuatro meses, con un ligero descenso en mayo y una recuperación en junio. El margen de beneficio promedio se mantuvo en un saludable 35%.
+Las ventas totales de repuestos para el primer semestre alcanzaron los $22,850. Se observó una demanda muy alta en pantallas y baterías, que constituyen el núcleo del negocio. El margen de beneficio promedio se mantuvo estable en un 40%.
 
 Análisis por Categoría:
-- **Frenos y Fluidos:** Estas categorías fueron las de mayor rendimiento, representando el 45% de las ventas totales. La demanda de pastillas de freno y aceite sintético fue particularmente alta.
-- **Motor:** La categoría de motor mostró un rendimiento estable, contribuyendo con un 25% de las ventas. Las bujías de iridio fueron el producto más vendido en esta categoría.
-- **Suspensión y Eléctrico:** Representaron un 20% de las ventas. Se notó un aumento en la venta de baterías en los meses más fríos.
-- **Neumáticos:** La venta de neumáticos fue modesta, representando el 10% restante.
+- **Pantallas y Baterías:** Estas dos categorías dominaron las ventas, representando el 65% de los ingresos totales. Los modelos para iPhone y Samsung son los más solicitados.
+- **Componentes Menores:** La categoría de puertos de carga, flex y cámaras contribuyó con un 20% de las ventas. Son reparaciones rápidas y de alta rotación.
+- **Herramientas e Insumos:** Representaron un 15% de las ventas. Hubo un notable aumento en la venta de kits para reparaciones caseras.
 
 Observaciones Clave:
-- La promoción del "Mes del Freno" en abril impulsó significativamente las ventas de esa categoría.
-- Se necesita una estrategia para aumentar la rotación de inventario en la categoría de neumáticos.
-- El ticket de venta promedio fue de $125.
+- La oferta de "Instalación de Batería en 1 Hora" durante marzo impulsó las ventas de esa categoría.
+- Se necesita diversificar el stock de pantallas para modelos de gama media, como Xiaomi y Motorola.
+- El ticket de venta promedio fue de $85.
 `;

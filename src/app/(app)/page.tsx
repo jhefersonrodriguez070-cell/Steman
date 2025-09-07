@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Wrench, PackageX, DollarSign, ArrowUpRight } from "lucide-react";
+import { Wrench, PackageX, DollarSign, ArrowUpRight, Smartphone } from "lucide-react";
 import { repairTickets, products } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -29,15 +29,8 @@ import {
   Tooltip,
 } from "recharts";
 import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart";
+import { useEffect, useState } from "react";
 
-const salesData = [
-  { date: "Ene", sales: Math.floor(Math.random() * 2000) + 1000 },
-  { date: "Feb", sales: Math.floor(Math.random() * 2000) + 1000 },
-  { date: "Mar", sales: Math.floor(Math.random() * 2000) + 1000 },
-  { date: "Abr", sales: Math.floor(Math.random() * 2000) + 1000 },
-  { date: "May", sales: Math.floor(Math.random() * 2000) + 1000 },
-  { date: "Jun", sales: Math.floor(Math.random() * 2000) + 1000 },
-];
 const chartConfig = {
   sales: {
     label: "Ventas",
@@ -46,30 +39,44 @@ const chartConfig = {
 };
 
 export default function DashboardPage() {
+    const [salesData, setSalesData] = useState([]);
+
+    useEffect(() => {
+        setSalesData([
+            { date: "Ene", sales: Math.floor(Math.random() * 2000) + 1000 },
+            { date: "Feb", sales: Math.floor(Math.random() * 2000) + 1000 },
+            { date: "Mar", sales: Math.floor(Math.random() * 2000) + 1000 },
+            { date: "Abr", sales: Math.floor(Math.random() * 2000) + 1000 },
+            { date: "May", sales: Math.floor(Math.random() * 2000) + 1000 },
+            { date: "Jun", sales: Math.floor(Math.random() * 2000) + 1000 },
+          ]);
+    }, []);
+
   const activeRepairs = repairTickets.filter(
     (t) => t.status === "En Progreso"
   ).length;
   const lowStockItems = products.filter((p) => p.stock < 10).length;
+  const totalSales = salesData.reduce((acc, curr) => acc + curr.sales, 0);
 
   return (
     <div className="flex flex-col gap-8">
       <div>
         <h1 className="font-headline text-3xl font-bold">Dashboard</h1>
         <p className="text-muted-foreground">
-          Un resumen de la actividad de tu taller.
+          Un resumen de la actividad de tu taller de reparación.
         </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Ventas Totales (Mes)</CardTitle>
+            <CardTitle className="text-sm font-medium">Ventas Totales (6 meses)</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">$12,234.56</div>
+            <div className="text-2xl font-bold">${totalSales.toLocaleString('es-ES', {minimumFractionDigits: 2})}</div>
             <p className="text-xs text-muted-foreground">
-              +20.1% desde el mes pasado
+              Basado en datos generados
             </p>
           </CardContent>
         </Card>
@@ -104,7 +111,7 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle>Reparaciones Recientes</CardTitle>
             <CardDescription>
-              Últimos 5 tickets de reparación abiertos.
+              Últimas 5 órdenes de reparación abiertas.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -112,7 +119,7 @@ export default function DashboardPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Cliente</TableHead>
-                  <TableHead>Vehículo</TableHead>
+                  <TableHead>Dispositivo</TableHead>
                   <TableHead className="text-right">Estado</TableHead>
                 </TableRow>
               </TableHeader>
@@ -125,7 +132,7 @@ export default function DashboardPage() {
                         {ticket.id}
                       </div>
                     </TableCell>
-                    <TableCell>{ticket.vehicle}</TableCell>
+                    <TableCell>{ticket.device}</TableCell>
                     <TableCell className="text-right">
                       <Badge
                         variant={
