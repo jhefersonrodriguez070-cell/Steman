@@ -92,7 +92,7 @@ export function WarrantyDialog({ isOpen, onOpenChange }: WarrantyDialogProps) {
                 <p><span className="font-medium">Cliente:</span> {foundTicket.customer}</p>
                 <p><span className="font-medium">Dispositivo:</span> {foundTicket.device}</p>
                 <p><span className="font-medium">Fecha:</span> {formatDate(foundTicket.createdAt)}</p>
-                <p><span className="font-medium">Estado:</span> <Badge>{foundTicket.status}</Badge></p>
+                <div><span className="font-medium">Estado:</span> <Badge>{foundTicket.status}</Badge></div>
               </div>
               <Separator />
                <p className="text-sm"><span className="font-medium">Falla:</span> {foundTicket.issue}</p>
