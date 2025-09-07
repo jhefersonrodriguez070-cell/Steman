@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -16,7 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Wrench, PackageX, DollarSign, ArrowUpRight, BarChart3, Target, Edit, CheckCircle2, AlertCircle } from "lucide-react";
+import { Wrench, PackageX, DollarSign, ArrowUpRight, BarChart3, Target, Edit, CheckCircle2, AlertCircle, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState, useContext } from "react";
@@ -35,12 +36,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
 
 export default function DashboardPage() {
     const { currencySymbol } = useContext(CurrencyContext);
     const { tickets } = useContext(RepairsContext);
     const { dailyGoal, setDailyGoal } = useContext(SettingsContext);
     const [isGoalDialogOpen, setIsGoalDialogOpen] = useState(false);
+    const [isResultsDialogOpen, setIsResultsDialogOpen] = useState(false);
     const [newGoal, setNewGoal] = useState(dailyGoal.toString());
     const { toast } = useToast();
 
@@ -63,6 +67,19 @@ export default function DashboardPage() {
         if(ticket.paymentStatus === 'ABONADO' && ticket.depositAmount) return acc + ticket.depositAmount;
         return acc;
     }, 0)
+
+    const totalWarrantyCosts = tickets.reduce((acc, ticket) => {
+        if (ticket.paymentStatus === 'GARANTIA' && ticket.warrantyCost) {
+            return acc + ticket.warrantyCost;
+        }
+        return acc;
+    }, 0);
+
+    const netTotal = totalIncome - totalWarrantyCosts;
+
+    const repairIncomes = tickets.filter(t => t.paymentStatus === 'PAGADO' || t.paymentStatus === 'ABONADO');
+    const warrantyExpenses = tickets.filter(t => t.paymentStatus === 'GARANTIA' && t.warrantyCost && t.warrantyCost > 0);
+
 
     const handleSaveGoal = () => {
         const goal = parseFloat(newGoal);
@@ -92,8 +109,7 @@ export default function DashboardPage() {
 
         const weeklyTickets = tickets.filter(ticket => {
             const ticketDate = new Date(ticket.createdAt);
-            const adjustedTicketDate = new Date(ticketDate.valueOf() + ticketDate.getTimezoneOffset() * 60 * 1000);
-            return adjustedTicketDate >= firstDayOfWeek && adjustedTicketDate <= lastDayOfWeek;
+            return ticketDate >= firstDayOfWeek && ticketDate <= lastDayOfWeek;
         });
 
         const completed = weeklyTickets.filter(t => t.status === 'Completado').length;
@@ -166,8 +182,11 @@ export default function DashboardPage() {
                 <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{currencySymbol}{totalIncome.toLocaleString('es-ES', {minimumFractionDigits: 2})}</div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <div className="text-2xl font-bold">{currencySymbol}{netTotal.toLocaleString('es-ES', {minimumFractionDigits: 2})}</div>
+                 <div className="text-xs text-destructive">
+                    (-{currencySymbol}{totalWarrantyCosts.toLocaleString('es-ES', {minimumFractionDigits: 2})} en egresos)
+                 </div>
+                <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                     <span>Meta: {currencySymbol}{dailyGoal.toLocaleString('es-ES', {minimumFractionDigits: 2})}</span>
                      <Dialog open={isGoalDialogOpen} onOpenChange={setIsGoalDialogOpen}>
                         <DialogTrigger asChild>
@@ -202,6 +221,61 @@ export default function DashboardPage() {
                         </DialogContent>
                     </Dialog>
                 </div>
+                 <Dialog open={isResultsDialogOpen} onOpenChange={setIsResultsDialogOpen}>
+                    <DialogTrigger asChild>
+                         <Button variant="outline" size="sm" className="mt-4 w-full">
+                            <Wallet className="mr-2 h-4 w-4" />
+                            Ver Resultado
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-xl">
+                        <DialogHeader>
+                            <DialogTitle>Resultado Financiero</DialogTitle>
+                            <DialogDescription>Desglose de ingresos y egresos del taller.</DialogDescription>
+                        </DialogHeader>
+                        <div className="py-4 space-y-6">
+                           
+                            <div>
+                                <h3 className="font-semibold mb-2 flex items-center gap-2 text-green-600"><TrendingUp className="h-5 w-5"/>Ingresos por Reparaciones</h3>
+                                <ScrollArea className="h-40 rounded-md border">
+                                    <div className="p-4 space-y-2">
+                                    {repairIncomes.length > 0 ? repairIncomes.map(ticket => (
+                                        <div key={ticket.id} className="flex justify-between text-sm">
+                                            <span>Orden #{ticket.id} ({ticket.customer})</span>
+                                            <span className="font-medium">{currencySymbol}{ticket.paymentStatus === 'PAGADO' ? ticket.repairCost.toFixed(2) : ticket.depositAmount?.toFixed(2)}</span>
+                                        </div>
+                                    )) : <p className="text-sm text-muted-foreground">No hay ingresos por reparaciones.</p>}
+                                    </div>
+                                </ScrollArea>
+                                <div className="flex justify-between font-bold text-sm mt-2 pr-2">
+                                    <span>Total Reparaciones:</span>
+                                    <span>{currencySymbol}{totalIncome.toFixed(2)}</span>
+                                </div>
+                            </div>
+
+                            <Separator/>
+
+                            <div>
+                                <h3 className="font-semibold mb-2 flex items-center gap-2 text-destructive"><TrendingDown className="h-5 w-5"/>Egresos Totales (Garantías)</h3>
+                                <ScrollArea className="h-40 rounded-md border">
+                                    <div className="p-4 space-y-2">
+                                    {warrantyExpenses.length > 0 ? warrantyExpenses.map(ticket => (
+                                        <div key={ticket.id} className="flex justify-between text-sm">
+                                            <span>Garantía Orden #{ticket.id}</span>
+                                            <span className="font-medium">-{currencySymbol}{ticket.warrantyCost?.toFixed(2)}</span>
+                                        </div>
+                                    )) : <p className="text-sm text-muted-foreground">No hay egresos registrados.</p>}
+                                    </div>
+                                </ScrollArea>
+                                <div className="flex justify-between font-bold text-sm mt-2 pr-2">
+                                    <span>Total Egresos:</span>
+                                    <span>-{currencySymbol}{totalWarrantyCosts.toFixed(2)}</span>
+                                </div>
+                            </div>
+                           
+                        </div>
+                    </DialogContent>
+                 </Dialog>
             </CardContent>
             </Card>
         </div>
@@ -264,3 +338,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    

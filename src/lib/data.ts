@@ -34,15 +34,16 @@ export type RepairTicket = {
   location: string;
   paymentStatus: 'PAGADO' | 'PENDIENTE' | 'GARANTIA' | 'ABONADO' | 'ARISTY';
   depositAmount?: number;
+  warrantyCost?: number;
 };
 
 export const initialRepairTickets: RepairTicket[] = [
-  { id: '58291', customer: 'Ana Torres', device: 'iPhone 13 Pro', color: 'Plata', technician: 'Carlos Ruiz', status: 'Completado', createdAt: '2024-07-15', issue: 'Pantalla', repairCost: 120.50, location: 'CAJA 001', paymentStatus: 'PAGADO' },
-  { id: '58292', customer: 'Luis Jiménez', device: 'Samsung Galaxy S22', color: 'Negro', technician: 'Maria Solis', status: 'En Progreso', createdAt: '2024-07-18', issue: 'Batería, Puerto de Carga', repairCost: 85.00, location: 'CAJA 002', paymentStatus: 'ABONADO', depositAmount: 40.00 },
-  { id: '58293', customer: 'Sofia Castro', device: 'Google Pixel 7', color: 'Blanco', technician: 'Carlos Ruiz', status: 'En Revisión', createdAt: '2024-06-20', issue: 'No Enciende', repairCost: 50.00, location: 'CAJA 003', paymentStatus: 'PENDIENTE' },
-  { id: '58294', customer: 'Pedro Vargas', device: 'Xiaomi Redmi Note 11', color: 'Azul (primario)', technician: 'Sin Asignar', status: 'Pendiente', createdAt: '2024-06-21', issue: 'Pantalla', repairCost: 75.75, location: 'NO UBICADO', paymentStatus: 'PENDIENTE' },
-  { id: '58295', customer: 'Elena Mendoza', device: 'iPhone X', color: 'Gris', technician: 'Maria Solis', status: 'En Progreso', createdAt: '2024-05-21', issue: 'Cámara Trasera', repairCost: 65.00, location: 'CAJA DE DESARME 001', paymentStatus: 'PAGADO' },
-  { id: '58296', customer: 'Jorge Diaz', device: 'Motorola G Power', color: 'Negro', technician: 'Carlos Ruiz', status: 'Completado', createdAt: '2024-05-12', issue: 'Botones, Altavoz Principal', repairCost: 45.99, location: 'ENTREGADO', paymentStatus: 'GARANTIA' },
+  { id: '58291', customer: 'Ana Torres', device: 'iPhone 13 Pro', color: 'Plata', technician: 'Carlos Ruiz', status: 'Completado', createdAt: '2024-07-15T10:30:00.000Z', issue: 'Pantalla', repairCost: 120.50, location: 'CAJA 001', paymentStatus: 'PAGADO' },
+  { id: '58292', customer: 'Luis Jiménez', device: 'Samsung Galaxy S22', color: 'Negro', technician: 'Maria Solis', status: 'En Progreso', createdAt: '2024-07-18T11:00:00.000Z', issue: 'Batería, Puerto de Carga', repairCost: 85.00, location: 'CAJA 002', paymentStatus: 'ABONADO', depositAmount: 40.00 },
+  { id: '58293', customer: 'Sofia Castro', device: 'Google Pixel 7', color: 'Blanco', technician: 'Carlos Ruiz', status: 'En Revisión', createdAt: '2024-06-20T14:00:00.000Z', issue: 'No Enciende', repairCost: 50.00, location: 'CAJA 003', paymentStatus: 'PENDIENTE' },
+  { id: '58294', customer: 'Pedro Vargas', device: 'Xiaomi Redmi Note 11', color: 'Azul (primario)', technician: 'Sin Asignar', status: 'Pendiente', createdAt: '2024-06-21T16:45:00.000Z', issue: 'Pantalla', repairCost: 75.75, location: 'NO UBICADO', paymentStatus: 'PENDIENTE' },
+  { id: '58295', customer: 'Elena Mendoza', device: 'iPhone X', color: 'Gris', technician: 'Maria Solis', status: 'En Progreso', createdAt: '2024-05-21T09:00:00.000Z', issue: 'Cámara Trasera', repairCost: 65.00, location: 'CAJA DE DESARME 001', paymentStatus: 'PAGADO' },
+  { id: '58296', customer: 'Jorge Diaz', device: 'Motorola G Power', color: 'Negro', technician: 'Carlos Ruiz', status: 'Completado', createdAt: '2024-05-12T18:00:00.000Z', issue: 'Botones, Altavoz Principal', repairCost: 45.99, location: 'ENTREGADO', paymentStatus: 'GARANTIA', warrantyCost: 20.00 },
 ];
 
 
@@ -119,3 +120,5 @@ export const initialTechnicians = [
 export const productCategories = [
     'Pantallas', 'Baterías', 'Pulsadores', 'Botones', 'Flex principal', 'Flex de botones', 'Puerto de Carga', 'Componentes', 'Cámaras', 'Herramientas', 'Insumos'
 ];
+
+    

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useContext } from 'react';
@@ -56,8 +57,7 @@ export function WarrantyDialog({ isOpen, onOpenChange }: WarrantyDialogProps) {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    const adjustedDate = new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
-    return new Intl.DateTimeFormat('es-ES').format(adjustedDate);
+    return new Intl.DateTimeFormat('es-ES').format(date);
   }
 
   return (
@@ -106,3 +106,5 @@ export function WarrantyDialog({ isOpen, onOpenChange }: WarrantyDialogProps) {
     </Dialog>
   );
 }
+
+    

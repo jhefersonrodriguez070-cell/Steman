@@ -1,3 +1,4 @@
+
 import {
     Dialog,
     DialogContent,
@@ -25,9 +26,8 @@ import {
     if (!ticket) return null;
 
     const formatDate = (dateString: string) => {
-        const [year, month, day] = dateString.split('-').map(Number);
-        return new Date(year, month - 1, day).toLocaleDateString('es-ES', {
-            timeZone: 'UTC',
+        const date = new Date(dateString);
+        return new Intl.DateTimeFormat('es-ES', {
             year: 'numeric',
             month: 'numeric',
             day: 'numeric',
@@ -71,7 +71,7 @@ import {
                 </div>
                  <div>
                     <h4 className="font-semibold text-sm mb-1">Fecha de Ingreso</h4>
-                    <p className="text-muted-foreground">{formatDate(ticket.createdAt)}</p>
+                    <p className="text-muted-foreground">{new Date(ticket.createdAt).toLocaleDateString('es-ES')}</p>
                 </div>
                 <div>
                     <h4 className="font-semibold text-sm mb-1">Estado</h4>
@@ -108,4 +108,5 @@ import {
       </Dialog>
     );
   }
-  
+
+    

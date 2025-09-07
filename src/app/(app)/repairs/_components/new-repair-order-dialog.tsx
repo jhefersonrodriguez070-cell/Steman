@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useContext, useEffect } from "react";
@@ -135,7 +136,7 @@ export function NewRepairOrderDialog({
       device: `${data.brand} ${data.model}`,
       technician: data.technician,
       status: data.status as any,
-      createdAt: ticketToEdit ? ticketToEdit.createdAt : new Date().toISOString().split('T')[0],
+      createdAt: ticketToEdit ? ticketToEdit.createdAt : new Date().toISOString(),
       issue: data.failures.join(', '),
       color: data.color,
       repairCost: data.repairCost,
@@ -460,3 +461,5 @@ export function NewRepairOrderDialog({
     </Dialog>
   );
 }
+
+    

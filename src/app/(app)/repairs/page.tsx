@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo, useContext } from "react";
@@ -53,7 +54,7 @@ import { WarrantyDialog } from "./_components/warranty-dialog";
 import { ManageWarrantyDialog } from "./_components/manage-warranty-dialog";
 
 export default function RepairsPage() {
-  const { tickets, addTicket, updateTicket, deleteTicket } = useContext(RepairsContext);
+  const { tickets, addTicket, updateTicket, deleteTicket, recordWarrantyCost } = useContext(RepairsContext);
   const [isNewOrderDialogOpen, setIsNewOrderDialogOpen] = useState(false);
   const [isViewOrderDialogOpen, setIsViewOrderDialogOpen] = useState(false);
   const [isInvoiceDialogOpen, setIsInvoiceDialogOpen] = useState(false);
@@ -124,12 +125,7 @@ export default function RepairsPage() {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    // Add timezone offset to prevent date changes
-    const adjustedDate = new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
-    const day = adjustedDate.getUTCDate();
-    const month = adjustedDate.getUTCMonth() + 1;
-    const year = adjustedDate.getUTCFullYear();
-    return `${day}/${month}/${year}`;
+    return new Intl.DateTimeFormat('es-ES', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(date);
   };
 
   const availableMonths = useMemo(() => {
@@ -202,6 +198,7 @@ export default function RepairsPage() {
             isOpen={isManageWarrantyDialogOpen}
             onOpenChange={setIsManageWarrantyDialogOpen}
             ticket={ticketForWarranty}
+            onSave={recordWarrantyCost}
         />
         <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
             <AlertDialogContent>
@@ -303,3 +300,5 @@ export default function RepairsPage() {
     </div>
   );
 }
+
+    

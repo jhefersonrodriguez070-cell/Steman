@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
@@ -11,6 +12,7 @@ interface RepairsContextType {
   deleteTicket: (ticketId: string) => void;
   getTicketById: (ticketId: string) => RepairTicket | undefined;
   createWarrantyTicket: (originalTicket: RepairTicket) => void;
+  recordWarrantyCost: (ticketId: string, cost: number) => void;
 }
 
 export const RepairsContext = createContext<RepairsContextType>({
@@ -20,6 +22,7 @@ export const RepairsContext = createContext<RepairsContextType>({
   deleteTicket: () => {},
   getTicketById: () => undefined,
   createWarrantyTicket: () => {},
+  recordWarrantyCost: () => {},
 });
 
 interface RepairsProviderProps {
@@ -76,17 +79,28 @@ export const RepairsProvider = ({ children }: RepairsProviderProps) => {
         id: generateUniqueId().toString(),
         status: 'En cola de espera',
         paymentStatus: 'GARANTIA',
-        createdAt: new Date().toISOString().split('T')[0],
+        createdAt: new Date().toISOString(),
         repairCost: 0, // Reset cost for warranty
         depositAmount: 0,
+        warrantyCost: 0,
         issue: `Garantía de Orden #${originalTicket.id}: ${originalTicket.issue}`
     }
     addTicket(warrantyTicket);
   }
 
+  const recordWarrantyCost = (ticketId: string, cost: number) => {
+    setTickets(prevTickets =>
+      prevTickets.map(ticket => 
+        ticket.id === ticketId ? { ...ticket, warrantyCost: cost } : ticket
+      )
+    );
+  }
+
   return (
-    <RepairsContext.Provider value={{ tickets, addTicket, updateTicket, deleteTicket, getTicketById, createWarrantyTicket }}>
+    <RepairsContext.Provider value={{ tickets, addTicket, updateTicket, deleteTicket, getTicketById, createWarrantyTicket, recordWarrantyCost }}>
       {children}
     </RepairsContext.Provider>
   );
 };
+
+    
