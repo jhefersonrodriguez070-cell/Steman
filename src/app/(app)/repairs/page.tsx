@@ -18,14 +18,25 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { initialRepairTickets, RepairTicket, initialTechnicians } from "@/lib/data";
-import { Search, PlusCircle, MoreHorizontal } from "lucide-react";
+import { Search, PlusCircle, MoreHorizontal, Trash2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { NewRepairOrderDialog } from "./_components/new-repair-order-dialog";
 import { ViewRepairOrderDialog } from "./_components/view-repair-order-dialog";
 import { InvoiceDialog } from "./_components/invoice-dialog";
@@ -44,6 +55,8 @@ export default function RepairsPage() {
   const [isNewOrderDialogOpen, setIsNewOrderDialogOpen] = useState(false);
   const [isViewOrderDialogOpen, setIsViewOrderDialogOpen] = useState(false);
   const [isInvoiceDialogOpen, setIsInvoiceDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [ticketToDelete, setTicketToDelete] = useState<RepairTicket | null>(null);
   const [selectedTicket, setSelectedTicket] = useState<RepairTicket | null>(null);
   const [ticketToEdit, setTicketToEdit] = useState<RepairTicket | null>(null);
   const [filterMonth, setFilterMonth] = useState<string>("all");
@@ -57,7 +70,6 @@ export default function RepairsPage() {
         }
     } catch (error) {
         console.error("Failed to parse technicians from localStorage", error);
-        // Fallback to initial technicians if localStorage is corrupt
         setTechnicians(initialTechnicians);
     }
   }, []);
@@ -88,6 +100,19 @@ export default function RepairsPage() {
     setIsInvoiceDialogOpen(true);
   }
 
+  const confirmDelete = (ticket: RepairTicket) => {
+    setTicketToDelete(ticket);
+    setIsDeleteDialogOpen(true);
+  }
+
+  const handleDeleteTicket = () => {
+    if (ticketToDelete) {
+      setTickets(tickets.filter(t => t.id !== ticketToDelete.id));
+      setIsDeleteDialogOpen(false);
+      setTicketToDelete(null);
+    }
+  }
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "Pendiente": return <Badge variant="outline">{status}</Badge>;
@@ -102,21 +127,17 @@ export default function RepairsPage() {
   const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
   const formatDate = (dateString: string) => {
-    const [year, month, day] = dateString.split('-').map(Number);
-    // The 'es-ES' locale uses day/month/year format.
-    return new Date(year, month - 1, day).toLocaleDateString('es-ES', {
-        timeZone: 'UTC', // Use UTC to avoid timezone shifts
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-    });
+    const date = new Date(dateString);
+    const day = date.getUTCDate();
+    const month = date.getUTCMonth() + 1;
+    const year = date.getUTCFullYear();
+    return `${day}/${month}/${year}`;
 };
 
   const availableMonths = useMemo(() => {
     const months = new Set<string>();
     tickets.forEach(ticket => {
         const date = new Date(ticket.createdAt);
-        // Ensure date is valid before getting month
         if (!isNaN(date.getTime())) {
              const monthIndex = date.getUTCMonth();
              months.add(`${monthIndex}`);
@@ -170,6 +191,22 @@ export default function RepairsPage() {
             onOpenChange={setIsInvoiceDialogOpen}
             ticket={selectedTicket}
         />
+        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Esta acción no se puede deshacer. Esto eliminará permanentemente la orden de reparación
+                    <span className="font-bold"> #{ticketToDelete?.id}</span>.
+                </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteTicket}>Eliminar</AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+
 
       <Card>
         <CardHeader>
@@ -231,6 +268,11 @@ export default function RepairsPage() {
                         <DropdownMenuItem onClick={() => handleViewDetails(ticket)}>Ver Detalles</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleEdit(ticket)}>Editar Orden</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleGenerateInvoice(ticket)}>Generar Factura</DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem className="text-destructive" onClick={() => confirmDelete(ticket)}>
+                           <Trash2 className="mr-2 h-4 w-4" />
+                           Eliminar
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

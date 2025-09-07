@@ -12,6 +12,7 @@ import {
   import { CurrencyContext } from "@/context/currency-context";
   import { useContext } from "react";
   import { Smartphone, Printer } from "lucide-react";
+  import { WorkshopContext } from "@/context/workshop-context";
   
   interface InvoiceDialogProps {
     isOpen: boolean;
@@ -21,6 +22,7 @@ import {
   
   export function InvoiceDialog({ isOpen, onOpenChange, ticket }: InvoiceDialogProps) {
     const { currencySymbol } = useContext(CurrencyContext);
+    const { workshopInfo } = useContext(WorkshopContext);
 
     if (!ticket) return null;
 
@@ -42,7 +44,11 @@ import {
                 <p className="text-gray-500">Nº: {ticket.id}</p>
               </div>
               <div className="text-right">
-                 <Smartphone className="h-10 w-10 text-primary mb-2" />
+                 {workshopInfo.logo ? (
+                   <img src={workshopInfo.logo} alt="Logo del taller" className="h-16 w-auto object-contain" />
+                 ) : (
+                   <Smartphone className="h-10 w-10 text-primary mb-2" />
+                 )}
               </div>
             </header>
 
@@ -50,14 +56,13 @@ import {
                 <div>
                     <h2 className="font-semibold text-gray-700 mb-2 border-b pb-1">DATOS DEL CLIENTE</h2>
                     <p className="font-bold">{ticket.customer}</p>
-                    {/* Add more client details if available */}
                 </div>
                  <div>
                     <h2 className="font-semibold text-gray-700 mb-2 border-b pb-1">DATOS DE LA EMPRESA</h2>
-                    <p className="font-bold">TecnoTaller</p>
-                    <p>hola@tecnotaller.es</p>
-                    <p>911-234-5678</p>
-                    <p>Calle Ficticia 123, Ciudad</p>
+                    <p className="font-bold">{workshopInfo.name}</p>
+                    <p>{workshopInfo.socialMedia}</p>
+                    <p>{workshopInfo.phone}</p>
+                    <p>{workshopInfo.address}</p>
                 </div>
             </div>
 
@@ -104,7 +109,7 @@ import {
             </div>
 
             <footer className="text-center text-gray-500 text-xs pt-4 border-t">
-                www.tecnotaller.es
+                {workshopInfo.name} - {workshopInfo.socialMedia}
             </footer>
           </div>
           <DialogFooter className="non-printable">

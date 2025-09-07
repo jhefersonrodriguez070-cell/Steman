@@ -1,29 +1,85 @@
 "use client"
 
-import { useState, useContext, useEffect } from "react"
+import { useState, useContext, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Upload, Palette, Coins, Save, UserPlus, Trash2 } from "lucide-react"
+import { Upload, Palette, Coins, Save, UserPlus, Trash2, Building, Phone, MapPin, User, Mail } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CurrencyContext, currencies } from "@/context/currency-context"
 import { useToast } from "@/hooks/use-toast"
 import { Input } from "@/components/ui/input"
 import { initialTechnicians } from "@/lib/data"
+import { WorkshopContext } from "@/context/workshop-context"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { cn } from "@/lib/utils"
 
-const colors = [
-    { name: 'Default', bg: 'bg-sky-200', primary: 'bg-rose-400' },
-    { name: 'Forest', bg: 'bg-emerald-900', primary: 'bg-amber-400' },
-    { name: 'Ocean', bg: 'bg-blue-800', primary: 'bg-cyan-300' },
-    { name: 'Sunset', bg: 'bg-indigo-900', primary: 'bg-orange-400' },
-    { name: 'Classic', bg: 'bg-gray-800', primary: 'bg-white' },
+const colorThemes = [
+    { 
+        name: 'Default', 
+        id: 'default',
+        colors: {
+            '--background': '197 80% 96%',
+            '--foreground': '224 71% 4%',
+            '--card': '0 0% 100%',
+            '--primary': '0 80% 72%',
+            '--accent': '51 100% 50%',
+        }
+    },
+    { 
+        name: 'Forest', 
+        id: 'forest',
+        colors: {
+            '--background': '120 25% 15%',
+            '--foreground': '120 10% 95%',
+            '--card': '120 25% 20%',
+            '--primary': '140 60% 55%',
+            '--accent': '100 50% 60%',
+        }
+    },
+    { 
+        name: 'Ocean', 
+        id: 'ocean',
+        colors: {
+            '--background': '210 40% 10%',
+            '--foreground': '210 30% 90%',
+            '--card': '210 40% 15%',
+            '--primary': '200 80% 60%',
+            '--accent': '180 70% 50%',
+        }
+    },
+     { 
+        name: 'Sunset', 
+        id: 'sunset',
+        colors: {
+            '--background': '20 15% 10%',
+            '--foreground': '20 10% 90%',
+            '--card': '20 15% 15%',
+            '--primary': '30 90% 60%',
+            '--accent': '10 80% 55%',
+        }
+    },
+    { 
+        name: 'Classic Dark', 
+        id: 'classic-dark',
+        colors: {
+            '--background': '222 47% 11%',
+            '--foreground': '210 40% 98%',
+            '--card': '222 47% 13%',
+            '--primary': '0 80% 72%',
+            '--accent': '217 33% 17%',
+        }
+    },
 ];
 
 export default function SettingsPage() {
   const { currency, setCurrency } = useContext(CurrencyContext);
+  const { workshopInfo, setWorkshopInfo } = useContext(WorkshopContext);
   const { toast } = useToast();
   const [technicians, setTechnicians] = useState<string[]>([]);
   const [newTechnician, setNewTechnician] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const storedTechnicians = localStorage.getItem('technicians');
@@ -38,7 +94,6 @@ export default function SettingsPage() {
     if (newTechnician.trim() && !technicians.includes(newTechnician.trim())) {
       const updatedTechnicians = [...technicians, newTechnician.trim()];
       setTechnicians(updatedTechnicians);
-      localStorage.setItem('technicians', JSON.stringify(updatedTechnicians));
       setNewTechnician("");
     }
   };
@@ -46,14 +101,65 @@ export default function SettingsPage() {
   const handleRemoveTechnician = (techToRemove: string) => {
     const updatedTechnicians = technicians.filter(tech => tech !== techToRemove);
     setTechnicians(updatedTechnicians);
-    localStorage.setItem('technicians', JSON.stringify(updatedTechnicians));
   };
+  
+  const handleWorkshopInfoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setWorkshopInfo(prev => ({ ...prev, [name]: value }));
+  }
+
+  const handleLogoUploadClick = () => {
+    fileInputRef.current?.click();
+  }
+
+  const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setWorkshopInfo(prev => ({...prev, logo: reader.result as string}));
+      }
+      reader.readAsDataURL(file);
+    }
+  }
+
+  const applyTheme = (theme: typeof colorThemes[0]) => {
+     const root = document.documentElement;
+     Object.entries(theme.colors).forEach(([key, value]) => {
+       root.style.setProperty(key, `hsl(${value})`);
+     });
+
+     // To apply the theme correctly, we update the variables in globals.css but we will do it directly on the :root
+     // This is a simplified version, a more robust solution would update CSS variables in a more structured way
+      const rootStyle = getComputedStyle(root);
+      const newColors = {
+        '--background': theme.colors['--background'],
+        '--foreground': theme.colors['--foreground'],
+        '--card': theme.colors['--card'],
+        '--card-foreground': theme.colors['--foreground'], // Assuming same as foreground
+        '--popover': theme.colors['--card'], // Assuming same as card
+        '--popover-foreground': theme.colors['--foreground'], // Assuming same as foreground
+        '--primary': theme.colors['--primary'],
+        '--primary-foreground': '0 85% 20%', // Example, needs to be calculated
+        '--secondary': '60 100% 25%', // Example
+        '--secondary-foreground': '60 40% 95%', // Example
+        '--muted': '197 50% 90%', // Example
+        '--muted-foreground': '197 20% 45%', // Example
+        '--accent': theme.colors['--accent'],
+        '--accent-foreground': '51 100% 10%', // Example
+      };
+      
+      Object.entries(newColors).forEach(([key, value]) => {
+          root.style.setProperty(key, value);
+      });
+  }
 
   const handleSaveChanges = () => {
-    // Other settings could be saved here in the future
+    localStorage.setItem('technicians', JSON.stringify(technicians));
+    localStorage.setItem('workshopInfo', JSON.stringify(workshopInfo));
     toast({
         title: "¡Éxito!",
-        description: "Cambios aplicados correctamente!",
+        description: "Cambios guardados correctamente!",
     })
   }
 
@@ -66,21 +172,46 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      <Card>
+       <Card>
         <CardHeader>
-          <CardTitle>Logo del Taller</CardTitle>
+          <CardTitle>Datos del Taller</CardTitle>
           <CardDescription>
-            Sube el logo de tu negocio. Se mostrará en la cabecera y en los documentos.
+            Información que aparecerá en tus facturas y documentos.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex items-center gap-4">
-          <div className="w-24 h-24 bg-muted rounded-md flex items-center justify-center">
-            <span className="text-muted-foreground text-xs">Logo</span>
-          </div>
-          <Button variant="outline">
-            <Upload className="mr-2 h-4 w-4" />
-            Cambiar Logo
-          </Button>
+        <CardContent className="space-y-6">
+            <div className="flex items-center gap-4">
+                <div className="w-24 h-24 bg-muted rounded-md flex items-center justify-center overflow-hidden">
+                    {workshopInfo.logo ? <img src={workshopInfo.logo} alt="Logo" className="object-cover h-full w-full" /> : <span className="text-muted-foreground text-xs">Logo</span>}
+                </div>
+                <Button variant="outline" onClick={handleLogoUploadClick}>
+                    <Upload className="mr-2 h-4 w-4" />
+                    Cambiar Logo
+                </Button>
+                <input type="file" ref={fileInputRef} onChange={handleLogoFileChange} className="hidden" accept="image/*" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <Label htmlFor="name">Nombre del Taller</Label>
+                    <Input id="name" name="name" value={workshopInfo.name} onChange={handleWorkshopInfoChange} placeholder="Ej: TecnoTaller" />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="ownerName">Nombre del Responsable</Label>
+                    <Input id="ownerName" name="ownerName" value={workshopInfo.ownerName} onChange={handleWorkshopInfoChange} placeholder="Ej: Juan Pérez" />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="phone">Teléfono</Label>
+                    <Input id="phone" name="phone" value={workshopInfo.phone} onChange={handleWorkshopInfoChange} placeholder="Ej: 911-234-5678" />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="address">Dirección y Ciudad</Label>
+                    <Input id="address" name="address" value={workshopInfo.address} onChange={handleWorkshopInfoChange} placeholder="Ej: Calle Ficticia 123, Ciudad" />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="socialMedia">Email o Red Social</Label>
+                    <Input id="socialMedia" name="socialMedia" value={workshopInfo.socialMedia} onChange={handleWorkshopInfoChange} placeholder="Ej: hola@tecnotaller.es" />
+                </div>
+            </div>
         </CardContent>
       </Card>
       
@@ -88,7 +219,7 @@ export default function SettingsPage() {
 
        <Card>
         <CardHeader>
-          <CardTitle>Moneda del Taller</CardTitle>
+          <CardTitle>Moneda</CardTitle>
           <CardDescription>
             Selecciona la moneda principal para todas las transacciones y reportes.
           </CardDescription>
@@ -162,18 +293,48 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {colors.map((color) => (
-              <div key={color.name}>
-                <button className="w-full rounded-lg border-2 border-transparent focus:border-primary focus:ring-2 focus:ring-primary/50 transition-all">
-                  <div className="h-24 w-full rounded-md p-2 flex flex-col justify-between" style={{ backgroundColor: `var(--background-hsl)`}}>
-                     <div className="flex justify-between items-start">
-                        <div className={`w-8 h-8 rounded-full ${color.primary} border-2 border-white/50 shadow-md`}></div>
-                        <Palette className="h-5 w-5 text-white/80" />
-                     </div>
-                     <span className="font-semibold text-white/90 text-sm self-start">{color.name}</span>
-                  </div>
-                </button>
-              </div>
+            {colorThemes.map((theme) => (
+               <Dialog key={theme.name}>
+                <DialogTrigger asChild>
+                    <button className="w-full rounded-lg border-2 border-transparent hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/50 transition-all">
+                        <div className="h-24 w-full rounded-md p-2 flex flex-col justify-between" style={{ backgroundColor: `hsl(${theme.colors['--background']})` }}>
+                            <div className="flex justify-between items-start">
+                                <div className="w-8 h-8 rounded-full border-2 border-white/50 shadow-md" style={{ backgroundColor: `hsl(${theme.colors['--primary']})`}}></div>
+                                <Palette className="h-5 w-5 text-white/80" />
+                            </div>
+                            <span className="font-semibold text-white/90 text-sm self-start">{theme.name}</span>
+                        </div>
+                    </button>
+                </DialogTrigger>
+                <DialogContent className="max-w-4xl">
+                    <DialogHeader>
+                        <DialogTitle>Personalizar Tema: {theme.name}</DialogTitle>
+                        <DialogDescription>Ajusta los colores a tu gusto. Los cambios se previsualizarán aquí.</DialogDescription>
+                    </DialogHeader>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-4">
+                        <div className="p-4 rounded-lg border bg-background flex flex-col gap-4" style={Object.fromEntries(Object.entries(theme.colors).map(([key, value]) => [key, `hsl(${value})`])) as React.CSSProperties}>
+                            <div className="flex justify-between items-center p-3 rounded-md bg-card">
+                                <h3 className="font-bold text-card-foreground">Ventana de Ejemplo</h3>
+                                <div className="flex gap-2">
+                                     <div className="w-4 h-4 rounded-full bg-muted"></div>
+                                     <div className="w-4 h-4 rounded-full bg-accent"></div>
+                                </div>
+                            </div>
+                            <p className="text-sm text-muted-foreground px-2">Este es un texto de ejemplo.</p>
+                            <div className="flex gap-2 p-2">
+                                <Button style={{ backgroundColor: `hsl(${theme.colors['--primary']})`}}>Botón Primario</Button>
+                                <Button variant="secondary">Botón Secundario</Button>
+                            </div>
+                        </div>
+                        <div className="space-y-4">
+                             <p className="text-muted-foreground">Esta función de personalización detallada de colores se implementará en una futura actualización.</p>
+                        </div>
+                    </div>
+                     <CardFooter>
+                        <Button onClick={() => applyTheme(theme)}>Aplicar Tema {theme.name}</Button>
+                    </CardFooter>
+                </DialogContent>
+               </Dialog>
             ))}
           </div>
         </CardContent>
