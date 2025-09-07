@@ -11,9 +11,7 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { repairTickets } from "@/lib/data";
@@ -34,7 +32,7 @@ export default function RepairsPage() {
       case "En Progreso":
         return <Badge variant="destructive">{status}</Badge>;
       case "Completado":
-        return <Badge variant="secondary">{status}</Badge>;
+        return <Badge variant="secondary" className="bg-green-600 text-white">{status}</Badge>;
       case "Cancelado":
         return <Badge variant="destructive">{status}</Badge>;
       default:

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,25 +16,93 @@ import {
   AvatarImage,
 } from "@/components/ui/avatar";
 import { Button } from "./ui/button";
-import { SidebarTrigger } from "./ui/sidebar";
-import { Home, User, Settings, LogOut } from "lucide-react";
+import { User, Settings, LogOut, Wrench, Menu } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
+
+const navItems = [
+    { href: "/flujotaller", label: "Flujo de trabajo" },
+    { href: "/", label: "Dashboard" },
+    { href: "/products", label: "Productos" },
+    { href: "/repairs", label: "Reparaciones" },
+    { href: "/pos", label: "Punto de Venta" },
+    { href: "/reports", label: "Informes" },
+    { href: "/settings", label: "Ajustes" },
+  ];
 
 export default function AppHeader() {
+  const pathname = usePathname();
+
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
-      <div className="flex items-center gap-2">
-        <div className="md:hidden">
-         <SidebarTrigger />
-        </div>
-        <Home className="hidden h-5 w-5 md:block" />
-        <span className="font-headline text-lg">FlujoTaller</span>
-      </div>
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
+      <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
+        <Link
+          href="#"
+          className="flex items-center gap-2 text-lg font-semibold md:text-base"
+        >
+          <Wrench className="h-6 w-6 text-primary" />
+          <span className="sr-only">FlujoTaller</span>
+        </Link>
+        {navItems.map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            className={cn(
+              "transition-colors hover:text-foreground",
+              pathname === item.href
+                ? "text-foreground"
+                : "text-muted-foreground"
+            )}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="outline" size="icon" className="shrink-0 md:hidden">
+            <Menu className="h-5 w-5" />
+            <span className="sr-only">Toggle navigation menu</span>
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left">
+          <nav className="grid gap-6 text-lg font-medium">
+            <Link
+              href="#"
+              className="flex items-center gap-2 text-lg font-semibold"
+            >
+              <Wrench className="h-6 w-6 text-primary" />
+              <span className="sr-only">FlujoTaller</span>
+            </Link>
+            {navItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={cn(
+                  "hover:text-foreground",
+                  pathname === item.href
+                    ? "text-foreground"
+                    : "text-muted-foreground"
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </SheetContent>
+      </Sheet>
+
       <div className="ml-auto flex items-center gap-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-10 w-10 rounded-full">
               <Avatar className="h-10 w-10">
-                <AvatarImage src="https://picsum.photos/100/100" alt="User" data-ai-hint="person portrait" />
+                <AvatarImage
+                  src="https://picsum.photos/100/100"
+                  alt="User"
+                  data-ai-hint="person portrait"
+                />
                 <AvatarFallback>UR</AvatarFallback>
               </Avatar>
             </Button>
