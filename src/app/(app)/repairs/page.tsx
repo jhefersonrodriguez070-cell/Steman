@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { RepairTicket } from "@/lib/data";
-import { Search, PlusCircle, MoreHorizontal, Trash2, ShieldCheck, ShieldAlert } from "lucide-react";
+import { Search, PlusCircle, MoreHorizontal, Trash2, ShieldCheck, ShieldAlert, Copy } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,6 +52,7 @@ import {
   } from "@/components/ui/select";
 import { WarrantyDialog } from "./_components/warranty-dialog";
 import { ManageWarrantyDialog } from "./_components/manage-warranty-dialog";
+import { useToast } from "@/hooks/use-toast";
 
 export default function RepairsPage() {
   const { tickets, addTicket, updateTicket, deleteTicket, recordWarrantyCost } = useContext(RepairsContext);
@@ -67,6 +68,7 @@ export default function RepairsPage() {
   const [ticketForWarranty, setTicketForWarranty] = useState<RepairTicket | null>(null);
   const [filterMonth, setFilterMonth] = useState<string>("all");
   const { currencySymbol } = useContext(CurrencyContext);
+  const { toast } = useToast();
 
   const handleSaveTicket = (ticket: RepairTicket) => {
     const existingIndex = tickets.findIndex(t => t.id === ticket.id);
@@ -110,6 +112,14 @@ export default function RepairsPage() {
     setIsManageWarrantyDialogOpen(true);
   }
 
+  const handleCopyToClipboard = (id: string) => {
+    navigator.clipboard.writeText(id);
+    toast({
+      title: "ID Copiado",
+      description: `El ID de la orden "${id}" ha sido copiado al portapapeles.`,
+    })
+  }
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "Pendiente": return <Badge variant="outline">{status}</Badge>;
@@ -125,7 +135,8 @@ export default function RepairsPage() {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return new Intl.DateTimeFormat('es-ES', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(date);
+    const adjustedDate = new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
+    return new Intl.DateTimeFormat('es-ES', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(adjustedDate);
   };
 
   const availableMonths = useMemo(() => {
@@ -256,7 +267,14 @@ export default function RepairsPage() {
             <TableBody>
               {filteredTickets.slice(0, 15).map((ticket) => (
                 <TableRow key={ticket.id}>
-                  <TableCell className="font-medium py-1.5">{ticket.id}</TableCell>
+                  <TableCell className="font-medium py-1.5">
+                    <div className="flex items-center gap-2">
+                      <span>{ticket.id}</span>
+                      <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleCopyToClipboard(ticket.id)}>
+                        <Copy className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </TableCell>
                   <TableCell className="py-1.5">{ticket.customer}</TableCell>
                   <TableCell className="py-1.5">{ticket.device}</TableCell>
                   <TableCell className="py-1.5">{ticket.technician}</TableCell>
@@ -300,5 +318,3 @@ export default function RepairsPage() {
     </div>
   );
 }
-
-    
