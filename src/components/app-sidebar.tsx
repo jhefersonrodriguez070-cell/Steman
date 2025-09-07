@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -45,7 +46,7 @@ export default function AppSidebar() {
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <Wrench className="h-8 w-8 text-primary" />
-          <div className="flex flex-col">
+          <div className={cn("flex flex-col", state === 'collapsed' && 'hidden')}>
             <h2 className="font-headline text-lg font-semibold">FlujoTaller</h2>
             <p className="text-xs text-muted-foreground">Taller Mecánico</p>
           </div>
@@ -56,13 +57,14 @@ export default function AppSidebar() {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.label}>
-              <Link href={item.href} asChild>
+              <Link href={item.href} passHref legacyBehavior>
                  <SidebarMenuButton
+                    as="a"
                     isActive={pathname === item.href}
                     tooltip={item.label}
                   >
                     <item.icon />
-                    <span>{item.label}</span>
+                    <span className={cn(state === 'collapsed' && 'hidden')}>{item.label}</span>
                   </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -74,13 +76,14 @@ export default function AppSidebar() {
         <SidebarMenu>
             {secondaryNavItems.map((item) => (
                 <SidebarMenuItem key={item.label}>
-                    <Link href={item.href} asChild>
+                    <Link href={item.href} passHref legacyBehavior>
                         <SidebarMenuButton
+                          as="a"
                           isActive={pathname === item.href}
                           tooltip={item.label}
                         >
                           <item.icon />
-                          <span>{item.label}</span>
+                          <span className={cn(state === 'collapsed' && 'hidden')}>{item.label}</span>
                         </SidebarMenuButton>
                     </Link>
                 </SidebarMenuItem>
@@ -88,7 +91,7 @@ export default function AppSidebar() {
            <SidebarMenuItem>
                 <SidebarMenuButton tooltip="Ayuda">
                     <CircleHelp />
-                    <span>Ayuda</span>
+                    <span className={cn(state === 'collapsed' && 'hidden')}>Ayuda</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
              {!isMobile && (
@@ -101,3 +104,5 @@ export default function AppSidebar() {
     </>
   );
 }
+
+    
