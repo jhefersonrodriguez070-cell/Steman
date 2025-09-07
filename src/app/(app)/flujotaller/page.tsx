@@ -23,6 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { cn } from '@/lib/utils';
 
 const processSteps = [
   "Verificación de Accesorios",
@@ -36,12 +37,13 @@ const processSteps = [
 
 
 export default function WorkflowPage() {
-  const { activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess } = useContext(WorkflowContext);
+  const { activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess, advanceStep, updateProcessStatus } = useContext(WorkflowContext);
   const [newOrderId, setNewOrderId] = useState('');
   const [isNewProcessDialogOpen, setIsNewProcessDialogOpen] = useState(false);
   const [isPausedListOpen, setIsPausedListOpen] = useState(false);
   const [processToPause, setProcessToPause] = useState<string | null>(null);
   const [pauseReason, setPauseReason] = useState<"Falta de tiempo" | "Pendiente por repuesto">("Falta de tiempo");
+  const [selectedProcessId, setSelectedProcessId] = useState<string | null>(null);
 
   const { getTicketById } = useContext(RepairsContext);
   const { toast } = useToast();
@@ -72,6 +74,7 @@ export default function WorkflowPage() {
   const handlePauseProcess = () => {
     if(processToPause && pauseReason) {
       pauseProcess(processToPause, pauseReason);
+      if(selectedProcessId === processToPause) setSelectedProcessId(null);
       setProcessToPause(null);
     }
   }
@@ -82,6 +85,28 @@ export default function WorkflowPage() {
       return;
     }
     resumeProcess(processId);
+  }
+
+  const handleCompleteStep = (processId: string, currentStep: number) => {
+    // Last step is handled separately
+    if(currentStep < processSteps.length -1) {
+        advanceStep(processId);
+    }
+  }
+
+  const handleAuthorization = (processId: string, accepted: boolean) => {
+    if (accepted) {
+        advanceStep(processId);
+    } else {
+        updateProcessStatus(processId, 'rejected');
+    }
+  }
+
+  const handleFinishProcess = (processId: string, repaired: boolean) => {
+    updateProcessStatus(processId, repaired ? 'completed' : 'rejected');
+    // Here you would typically also update the main ticket status in RepairsContext
+    // For now, we just mark it as completed in the workflow.
+    toast({ title: 'Proceso finalizado', description: `La orden #${processId} ha sido marcada como terminada.`});
   }
 
   return (
@@ -191,7 +216,14 @@ export default function WorkflowPage() {
       <ScrollArea className="flex-1 w-full whitespace-nowrap">
         <div className="flex gap-6 pb-4">
           {activeProcesses.map((process, index) => (
-            <Card key={process.id} className="min-w-80 max-w-sm inline-block whitespace-normal">
+            <Card 
+              key={process.id} 
+              className={cn(
+                "w-[420px] shrink-0 inline-block whitespace-normal transition-opacity duration-300",
+                selectedProcessId && selectedProcessId !== process.id && 'opacity-40'
+              )}
+              onClick={() => setSelectedProcessId(process.id)}
+            >
               <CardHeader>
                 <div className="flex justify-between items-start">
                     <div>
@@ -200,43 +232,78 @@ export default function WorkflowPage() {
                         <p className="text-sm font-medium">{process.ticket.customer}</p>
                     </div>
                     <div className='flex'>
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setProcessToPause(process.id)}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); setProcessToPause(process.id);}}>
                             <Pause className="h-4 w-4"/>
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => removeProcess(process.id)}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); removeProcess(process.id)}}>
                             <X className="h-4 w-4"/>
                         </Button>
                     </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
-                {processSteps.map((step, stepIndex) => (
-                  <div key={stepIndex} className="p-3 rounded-md bg-muted/50">
-                    <p className="font-semibold text-sm">{stepIndex + 1}. {step}</p>
-                    {stepIndex === 3 && ( // Authorization Step
-                        <div className='mt-2 space-y-2'>
-                           <p className='text-xs text-muted-foreground'>¿El cliente aprueba la reparación?</p>
-                           <div className='flex gap-2'>
-                             <Button size="sm" variant="outline" className='bg-green-100 dark:bg-green-900/50 border-green-400 text-green-700 dark:text-green-300 hover:bg-green-200'>
-                                <CheckCircle className='mr-2 h-4 w-4'/> Sí, Acepta
-                             </Button>
-                             <Button size="sm" variant="outline" className='bg-red-100 dark:bg-red-900/50 border-red-400 text-red-700 dark:text-red-300 hover:bg-red-200'>
-                                <XCircle className='mr-2 h-4 w-4'/> No, Rechaza
-                             </Button>
-                           </div>
+                {processSteps.map((step, stepIndex) => {
+                    const isCompleted = stepIndex < process.currentStep;
+                    const isActive = stepIndex === process.currentStep;
+                    const isPending = stepIndex > process.currentStep;
+
+                    return (
+                        <div key={stepIndex} className={cn(
+                            "p-3 rounded-md transition-all duration-300",
+                            isActive ? 'bg-primary/10 border-l-4 border-primary' : 'bg-muted/50',
+                            (isPending || process.status !== 'active') && 'opacity-60'
+                        )}>
+                            <p className={cn(
+                                "font-semibold text-sm",
+                                isCompleted && "text-muted-foreground line-through",
+                                isActive && "text-primary"
+                            )}>
+                               {isCompleted && <CheckCircle className='inline-block mr-2 h-4 w-4' />}
+                               {stepIndex + 1}. {step}
+                            </p>
+
+                            {isActive && process.status === 'active' && (
+                                <div className='mt-2 space-y-2'>
+                                {stepIndex === 3 && ( // Authorization Step
+                                    <>
+                                    <p className='text-xs text-muted-foreground'>¿El cliente aprueba la reparación?</p>
+                                    <div className='flex gap-2'>
+                                        <Button size="sm" variant="outline" className='bg-green-100 dark:bg-green-900/50 border-green-400 text-green-700 dark:text-green-300 hover:bg-green-200' onClick={() => handleAuthorization(process.id, true)}>
+                                            <CheckCircle className='mr-2 h-4 w-4'/> Sí, Acepta
+                                        </Button>
+                                        <Button size="sm" variant="outline" className='bg-red-100 dark:bg-red-900/50 border-red-400 text-red-700 dark:text-red-300 hover:bg-red-200' onClick={() => handleAuthorization(process.id, false)}>
+                                            <XCircle className='mr-2 h-4 w-4'/> No, Rechaza
+                                        </Button>
+                                    </div>
+                                    </>
+                                )}
+                                {stepIndex !== 3 && stepIndex !== 6 && (
+                                     <Button size="sm" onClick={() => handleCompleteStep(process.id, process.currentStep)}>
+                                        Completar Paso <ChevronRight className="ml-2 h-4 w-4" />
+                                     </Button>
+                                )}
+                                {stepIndex === 6 && ( // Terminado Step
+                                     <>
+                                        <p className='text-xs text-muted-foreground'>Indica el estado final:</p>
+                                        <div className='flex gap-2'>
+                                            <Button size="sm" variant="outline" onClick={() => handleFinishProcess(process.id, true)}>Reparado</Button>
+                                            <Button size="sm" variant="outline" onClick={() => handleFinishProcess(process.id, false)}>No Reparado</Button>
+                                        </div>
+                                     </>
+                                )}
+                                </div>
+                            )}
+                            
+                             {process.status !== 'active' && stepIndex === 6 && (
+                                <div className='mt-2'>
+                                    <Badge variant={process.status === 'completed' ? 'secondary' : 'destructive'}>
+                                        {process.status === 'completed' ? 'Finalizado: Reparado' : 'Finalizado: No Reparado/Rechazado'}
+                                    </Badge>
+                                </div>
+                             )}
                         </div>
-                    )}
-                    {stepIndex === 6 && ( // Terminado Step
-                         <div className='mt-2 space-y-2'>
-                           <p className='text-xs text-muted-foreground'>Indica el estado final:</p>
-                            <div className='flex gap-2'>
-                             <Button size="sm" variant="outline">Reparado</Button>
-                             <Button size="sm" variant="outline">No Reparado</Button>
-                           </div>
-                        </div>
-                    )}
-                  </div>
-                ))}
+                    )
+                })}
               </CardContent>
             </Card>
           ))}
@@ -252,4 +319,3 @@ export default function WorkflowPage() {
     </div>
   );
 }
-

@@ -9,6 +9,7 @@ export type WorkflowProcess = {
   ticket: RepairTicket;
   currentStep: number;
   pauseReason?: "Falta de tiempo" | "Pendiente por repuesto";
+  status: 'active' | 'completed' | 'rejected';
 };
 
 interface WorkflowContextType {
@@ -18,6 +19,8 @@ interface WorkflowContextType {
   removeProcess: (processId: string) => void;
   pauseProcess: (processId: string, reason: "Falta de tiempo" | "Pendiente por repuesto") => void;
   resumeProcess: (processId: string) => void;
+  advanceStep: (processId: string) => void;
+  updateProcessStatus: (processId: string, status: 'completed' | 'rejected') => void;
 }
 
 export const WorkflowContext = createContext<WorkflowContextType>({
@@ -27,6 +30,8 @@ export const WorkflowContext = createContext<WorkflowContextType>({
   removeProcess: () => {},
   pauseProcess: () => {},
   resumeProcess: () => {},
+  advanceStep: () => {},
+  updateProcessStatus: () => {},
 });
 
 interface WorkflowProviderProps {
@@ -63,6 +68,7 @@ export const WorkflowProvider = ({ children }: WorkflowProviderProps) => {
         id: ticket.id,
         ticket: ticket,
         currentStep: 0,
+        status: 'active',
     }
     setActiveProcesses(prev => [...prev, newProcess]);
   };
@@ -89,9 +95,31 @@ export const WorkflowProvider = ({ children }: WorkflowProviderProps) => {
     }
   };
 
+  const advanceStep = (processId: string) => {
+    setActiveProcesses(prev => prev.map(p => {
+        if (p.id === processId) {
+            return { ...p, currentStep: p.currentStep + 1 };
+        }
+        return p;
+    }));
+  }
+
+  const updateProcessStatus = (processId: string, status: 'completed' | 'rejected') => {
+     setActiveProcesses(prev => prev.map(p => {
+        if (p.id === processId) {
+            // If rejected at authorization, jump to the last step.
+            if (status === 'rejected') {
+                return { ...p, status: 'rejected', currentStep: 6 };
+            }
+            return { ...p, status: status };
+        }
+        return p;
+    }));
+  }
+
 
   return (
-    <WorkflowContext.Provider value={{ activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess }}>
+    <WorkflowContext.Provider value={{ activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess, advanceStep, updateProcessStatus }}>
       {children}
     </WorkflowContext.Provider>
   );
