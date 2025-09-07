@@ -60,9 +60,13 @@ export function NewProductDialog({ isOpen, onOpenChange, onSave }: NewProductDia
   const form = useForm<NewProductFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      category: "",
+      name: "",
       stock: 0,
       invoicePrice: 0,
       price: 0,
+      location: "",
+      purchaseLink: "",
     },
   });
   const [imagePreview, setImagePreview] = useState<string | null>(null);
