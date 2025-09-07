@@ -75,7 +75,7 @@ export function NewRepairOrderDialog({
   onOpenChange,
 }: NewRepairOrderDialogProps) {
   const [autoClose, setAutoClose] = useState(true);
-  const { currency } = useContext(CurrencyContext);
+  const { currencySymbol } = useContext(CurrencyContext);
 
   const form = useForm<NewRepairOrderFormValues>({
     resolver: zodResolver(formSchema),
@@ -115,149 +115,184 @@ export function NewRepairOrderDialog({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <ScrollArea className="h-[60vh] pr-6">
-              <div className="space-y-6 p-1">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-6">
-                         <FormField
-                            control={form.control}
-                            name="customerName"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Nombre del Cliente</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="Ej: Juan Pérez" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                            />
-                        <div className="grid grid-cols-2 gap-6">
-                             <FormField
-                                control={form.control}
-                                name="brand"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Marca</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                        <SelectTrigger>
-                                        <SelectValue placeholder="Selecciona una marca" />
-                                        </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                        {phoneBrands.map((brand) => (
-                                        <SelectItem key={brand} value={brand}>{brand}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="model"
-                                render={({ field }) => (
-                                    <FormItem>
-                                    <FormLabel>Modelo</FormLabel>
-                                    <FormControl>
-                                        <Input placeholder="Ej: iPhone 13 Pro" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                        </div>
-                        <FormField
-                            control={form.control}
-                            name="color"
-                            render={({ field }) => (
-                                <FormItem className="flex flex-col">
-                                <FormLabel>Color</FormLabel>
-                                 <Combobox
-                                    options={phoneColors.map(color => ({label: color, value: color}))}
-                                    value={field.value}
-                                    onChange={field.onChange}
-                                    placeholder="Selecciona o escribe un color..."
-                                    searchPlaceholder="Buscar color..."
-                                    notFoundMessage="No se encontró el color."
-                                />
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    </div>
-                     <FormField
-                        control={form.control}
-                        name="failures"
-                        render={() => (
-                            <FormItem>
-                            <FormLabel>Falla(s) del Equipo</FormLabel>
-                            <FormDescription>Selecciona una o varias fallas comunes.</FormDescription>
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 rounded-md border p-4 max-h-60 overflow-y-auto">
-                                {commonFailures.map((item) => (
-                                <FormField
-                                    key={item.id}
-                                    control={form.control}
-                                    name="failures"
-                                    render={({ field }) => {
-                                    return (
-                                        <FormItem
-                                        key={item.id}
-                                        className="flex flex-row items-start space-x-3 space-y-0"
-                                        >
-                                        <FormControl>
-                                            <Checkbox
-                                                checked={field.value?.includes(item.id)}
-                                                onCheckedChange={(checked) => {
-                                                return checked
-                                                    ? field.onChange([...field.value, item.id])
-                                                    : field.onChange(
-                                                        field.value?.filter(
-                                                        (value) => value !== item.id
-                                                        )
-                                                    )
-                                                }}
-                                            />
-                                        </FormControl>
-                                        <FormLabel className="font-normal">{item.label}</FormLabel>
-                                        </FormItem>
-                                    )
-                                    }}
-                                />
-                                ))}
-                            </div>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                </div>
-                
-                <Separator />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 p-1">
+                {/* Columna 1 */}
+                <div className="space-y-6">
+                  <FormField
+                    control={form.control}
+                    name="customerName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nombre del Cliente</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Ej: Juan Pérez" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <FormField
-                        control={form.control}
-                        name="status"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Estado de la Orden</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Seleccionar estado" />
-                                </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                {repairStatuses.map(status => (
-                                    <SelectItem key={status} value={status}>{status}</SelectItem>
-                                ))}
-                                </SelectContent>
-                            </Select>
-                            <FormMessage />
-                            </FormItem>
-                        )}
+                  <FormField
+                    control={form.control}
+                    name="brand"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Marca</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecciona una marca" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {phoneBrands.map((brand) => (
+                              <SelectItem key={brand} value={brand}>
+                                {brand}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="model"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Modelo</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Ej: iPhone 13 Pro"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="color"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>Color</FormLabel>
+                        <Combobox
+                          options={phoneColors.map((color) => ({
+                            label: color,
+                            value: color,
+                          }))}
+                          value={field.value}
+                          onChange={field.onChange}
+                          placeholder="Selecciona o escribe un color..."
+                          searchPlaceholder="Buscar color..."
+                          notFoundMessage="No se encontró el color."
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                   <FormField
+                    control={form.control}
+                    name="repairCost"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Coste de Reparación ({currencySymbol})</FormLabel>
+                        <FormControl>
+                            <Input type="number" placeholder="Ej: 85.50" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
                     />
+                </div>
+
+                {/* Columna 2 */}
+                <div className="space-y-6">
+                  <FormField
+                    control={form.control}
+                    name="failures"
+                    render={() => (
+                      <FormItem>
+                        <FormLabel>Falla(s) del Equipo</FormLabel>
+                        <FormDescription>
+                          Selecciona una o varias fallas comunes.
+                        </FormDescription>
+                        <div className="grid grid-cols-2 gap-4 rounded-md border p-4 max-h-48 overflow-y-auto">
+                          {commonFailures.map((item) => (
+                            <FormField
+                              key={item.id}
+                              control={form.control}
+                              name="failures"
+                              render={({ field }) => {
+                                return (
+                                  <FormItem
+                                    key={item.id}
+                                    className="flex flex-row items-start space-x-3 space-y-0"
+                                  >
+                                    <FormControl>
+                                      <Checkbox
+                                        checked={field.value?.includes(
+                                          item.id
+                                        )}
+                                        onCheckedChange={(checked) => {
+                                          return checked
+                                            ? field.onChange([
+                                                ...field.value,
+                                                item.id,
+                                              ])
+                                            : field.onChange(
+                                                field.value?.filter(
+                                                  (value) => value !== item.id
+                                                )
+                                              );
+                                        }}
+                                      />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">
+                                      {item.label}
+                                    </FormLabel>
+                                  </FormItem>
+                                );
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="status"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Estado de la Orden</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Seleccionar estado" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {repairStatuses.map(status => (
+                                <SelectItem key={status} value={status}>{status}</SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+
                     <FormField
                         control={form.control}
                         name="paymentStatus"
@@ -268,7 +303,7 @@ export function NewRepairOrderDialog({
                                 <RadioGroup
                                 onValueChange={field.onChange}
                                 defaultValue={field.value}
-                                className="flex flex-col space-y-1"
+                                className="flex flex-wrap gap-x-4 gap-y-2"
                                 >
                                 {paymentStatuses.map(status => (
                                 <FormItem key={status} className="flex items-center space-x-3 space-y-0">
@@ -290,7 +325,7 @@ export function NewRepairOrderDialog({
                             name="depositAmount"
                             render={({ field }) => (
                                 <FormItem>
-                                <FormLabel>Monto del Abono ({currency})</FormLabel>
+                                <FormLabel>Monto del Abono ({currencySymbol})</FormLabel>
                                 <FormControl>
                                     <Input type="number" placeholder="0.00" {...field} value={field.value ?? ""} />
                                 </FormControl>
@@ -299,23 +334,8 @@ export function NewRepairOrderDialog({
                             )}
                         />
                     )}
-                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                     <FormField
-                        control={form.control}
-                        name="repairCost"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Coste de Reparación ({currency})</FormLabel>
-                            <FormControl>
-                                <Input type="number" placeholder="Ej: 85.50" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                     <FormField
+                    <FormField
                         control={form.control}
                         name="location"
                         render={({ field }) => (
@@ -343,10 +363,14 @@ export function NewRepairOrderDialog({
               </div>
             </ScrollArea>
             <DialogFooter className="pt-6 pr-6">
-                <div className="flex items-center space-x-2">
-                    <Switch id="auto-close" checked={autoClose} onCheckedChange={setAutoClose} />
-                    <Label htmlFor="auto-close">Cerrar al guardar</Label>
-                </div>
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="auto-close"
+                  checked={autoClose}
+                  onCheckedChange={setAutoClose}
+                />
+                <Label htmlFor="auto-close">Cerrar al guardar</Label>
+              </div>
               <Button type="submit">
                 <PlusCircle className="mr-2 h-4 w-4" />
                 Agregar Nueva Orden

@@ -87,7 +87,11 @@ export const phoneBrands = [
 ];
 
 export const phoneColors = [
-    'Negro', 'Blanco', 'Gris Espacial', 'Plata', 'Oro', 'Oro Rosa', 'Rojo', 'Azul', 'Verde', 'Amarillo', 'Púrpura', 'Coral', 'Grafito', 'Azul Sierra'
+    'Negro', 'Gris', 'Plata', 'Blanco', 'Azul marino', 'Azul (primario)', 
+    'Celeste / Azul claro', 'Turquesa', 'Verde oscuro', 'Verde', 'Verde menta', 
+    'Rojo (primario)', 'Burdeos / Vino', 'Rosa', 'Rosa dorado', 'Morado / Púrpura', 
+    'Lavanda / Lila', 'Amarillo (primario)', 'Naranja', 'Dorado', 'Champagne', 
+    'Cobre', 'Bronce / Marrón', 'Titanio / Grafito', 'Beige', 'Transparente / Traslúcido'
 ];
 
 export const repairStatuses = ['En cola de espera', 'En Revisión', 'En reparación'];
