@@ -14,6 +14,7 @@ import {
   Store,
   BarChart3,
   CircleHelp,
+  Settings,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -25,6 +26,10 @@ const navItems = [
   { href: "/pos", label: "Punto de Venta", icon: Store },
   { href: "/reports", label: "Informes", icon: BarChart3 },
 ];
+
+const secondaryNavItems = [
+    { href: "/settings", label: "Ajustes", icon: Settings },
+]
 
 export default function AppSidebar() {
   const pathname = usePathname();
@@ -62,6 +67,20 @@ export default function AppSidebar() {
 
       <div className="mt-auto p-2">
         <SidebarMenu>
+            {secondaryNavItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                    <Link href={item.href} asChild>
+                        <SidebarMenuButton
+                        as="a"
+                        isActive={pathname === item.href}
+                        tooltip={item.label}
+                        >
+                        <item.icon />
+                        <span>{item.label}</span>
+                        </SidebarMenuButton>
+                    </Link>
+                </SidebarMenuItem>
+            ))}
            <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Ayuda">
                   <a href="#">

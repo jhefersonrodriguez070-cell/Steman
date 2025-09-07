@@ -32,7 +32,7 @@ export default function RepairsPage() {
       case "Pendiente":
         return <Badge variant="outline">{status}</Badge>;
       case "En Progreso":
-        return <Badge variant="default">{status}</Badge>;
+        return <Badge variant="destructive">{status}</Badge>;
       case "Completado":
         return <Badge variant="secondary">{status}</Badge>;
       case "Cancelado":
