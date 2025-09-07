@@ -25,7 +25,7 @@ export type RepairTicket = {
   customer: string;
   device: string;
   technician: string;
-  status: 'Pendiente' | 'En Progreso' | 'Completado' | 'Cancelado';
+  status: 'Pendiente' | 'En Progreso' | 'Completado' | 'Cancelado' | 'En Revisión';
   createdAt: string;
   issue: string;
 };
@@ -33,7 +33,7 @@ export type RepairTicket = {
 export const repairTickets: RepairTicket[] = [
   { id: 'T-58291', customer: 'Ana Torres', device: 'iPhone 13 Pro', technician: 'Carlos Ruiz', status: 'Completado', createdAt: '2024-07-15', issue: 'Cambio de pantalla rota' },
   { id: 'T-58292', customer: 'Luis Jiménez', device: 'Samsung Galaxy S22', technician: 'Maria Solis', status: 'En Progreso', createdAt: '2024-07-18', issue: 'Reemplazo de batería' },
-  { id: 'T-58293', customer: 'Sofia Castro', device: 'Google Pixel 7', technician: 'Carlos Ruiz', status: 'Pendiente', createdAt: '2024-07-20', issue: 'Diagnóstico de puerto de carga' },
+  { id: 'T-58293', customer: 'Sofia Castro', device: 'Google Pixel 7', technician: 'Carlos Ruiz', status: 'En Revisión', createdAt: '2024-07-20', issue: 'Diagnóstico de puerto de carga' },
   { id: 'T-58294', customer: 'Pedro Vargas', device: 'Xiaomi Redmi Note 11', technician: 'Sin Asignar', status: 'Pendiente', createdAt: '2024-07-21', issue: 'No enciende' },
   { id: 'T-58295', customer: 'Elena Mendoza', device: 'iPhone X', technician: 'Maria Solis', status: 'En Progreso', createdAt: '2024-07-21', issue: 'Cambio de cámara trasera' },
   { id: 'T-58296', customer: 'Jorge Diaz', device: 'Motorola G Power', technician: 'Carlos Ruiz', status: 'Completado', createdAt: '2024-07-12', issue: 'Micrófono no funciona' },
@@ -63,3 +63,38 @@ Observaciones Clave:
 - Se necesita diversificar el stock de pantallas para modelos de gama media, como Xiaomi y Motorola.
 - El ticket de venta promedio fue de $85.
 `;
+
+export const commonFailures = [
+  { id: 'pantalla', label: 'Pantalla' },
+  { id: 'touch', label: 'Touch' },
+  { id: 'camara_frontal', label: 'Cámara Frontal' },
+  { id: 'camara_trasera', label: 'Cámara Trasera' },
+  { id: 'altavoz_principal', label: 'Altavoz Principal' },
+  { id: 'altavoz_secundario', label: 'Altavoz Secundario' },
+  { id: 'puerto_carga', label: 'Puerto de Carga' },
+  { id: 'falla_carga', label: 'Falla de Carga' },
+  { id: 'bateria', label: 'Batería' },
+  { id: 'no_enciende', label: 'No Enciende' },
+  { id: 'botones', label: 'Botones' },
+  { id: 'carcasas', label: 'Carcasas' },
+  { id: 'sensores', label: 'Sensores' },
+  { id: 'reinicios', label: 'Reinicios Constantes' },
+  { id: 'mojado_golpeado', label: 'Mojado o Golpeado' },
+];
+
+export const phoneBrands = [
+  'Samsung', 'LG', 'Xiaomi', 'Tecno', 'Apple', 'Motorola', 'OnePlus', 'Realme', 'Oppo', 'Vivo', 'ZTE', 'Kalley', 'Corn', 'Infinix'
+];
+
+export const phoneColors = [
+    'Negro', 'Blanco', 'Gris Espacial', 'Plata', 'Oro', 'Oro Rosa', 'Rojo', 'Azul', 'Verde', 'Amarillo', 'Púrpura', 'Coral', 'Grafito', 'Azul Sierra'
+];
+
+export const repairStatuses = ['En cola de espera', 'En Revisión', 'En reparación'];
+
+export const paymentStatuses = ['PAGADO', 'PENDIENTE', 'GARANTIA', 'ABONADO', 'ARISTY'];
+
+export const deviceLocations = [
+    'NO UBICADO', 'CAJA 001', 'CAJA 002', 'CAJA 003', 'CAJA 004', 'CAJA 005', 'CAJA 006', 'CAJA 007', 'CAJA 008', 'CAJA 009', 'CAJA 010', 'CAJA 011', 'CAJA 012', 'CAJA 013', 'CAJA 014', 'CAJA 015', 'CAJA 016', 'CAJA 017', 'CAJA 018', 'CAJA 019', 'CAJA 020',
+    'CAJA DE DESARME 001', 'CAJA DE DESARME 002', 'CAJA DE DESARME 003', 'CAJA DE DESARME 004', 'CAJA DE DESARME 005', 'CAJA DE DESARME 006', 'CAJA DE DESARME 007', 'CAJA DE DESARME 008', 'CAJA DE DESARME 009', 'CAJA DE DESARME 010', 'CAJA DE DESARME 011', 'CAJA DE DESARME 012', 'CAJA DE DESARME 013', 'CAJA DE DESARME 014', 'CAJA DE DESARME 015', 'CAJA DE DESARME 016', 'CAJA DE DESARME 017'
+];

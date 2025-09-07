@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import {
   Table,
   TableBody,
@@ -23,14 +26,19 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { NewRepairOrderDialog } from "./_components/new-repair-order-dialog";
 
 export default function RepairsPage() {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "Pendiente":
         return <Badge variant="outline">{status}</Badge>;
       case "En Progreso":
         return <Badge variant="default">{status}</Badge>;
+      case "En Revisión":
+        return <Badge variant="secondary">{status}</Badge>;
       case "Completado":
         return <Badge variant="secondary" className="bg-green-600 text-white">{status}</Badge>;
       case "Cancelado":
@@ -51,11 +59,13 @@ export default function RepairsPage() {
             Crea, rastrea y actualiza las órdenes de trabajo para dispositivos.
           </p>
         </div>
-        <Button>
+        <Button onClick={() => setIsDialogOpen(true)}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Nueva Orden
         </Button>
       </div>
+
+       <NewRepairOrderDialog isOpen={isDialogOpen} onOpenChange={setIsDialogOpen} />
 
       <Card>
         <CardHeader>
