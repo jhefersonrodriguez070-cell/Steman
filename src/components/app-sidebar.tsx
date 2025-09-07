@@ -52,7 +52,6 @@ export default function AppSidebar() {
             <SidebarMenuItem key={item.href}>
               <Link href={item.href} asChild>
                 <SidebarMenuButton
-                  as="a"
                   isActive={pathname === item.href}
                   tooltip={item.label}
                 >
@@ -71,19 +70,18 @@ export default function AppSidebar() {
                 <SidebarMenuItem key={item.href}>
                     <Link href={item.href} asChild>
                         <SidebarMenuButton
-                        as="a"
-                        isActive={pathname === item.href}
-                        tooltip={item.label}
+                          isActive={pathname === item.href}
+                          tooltip={item.label}
                         >
-                        <item.icon />
-                        <span>{item.label}</span>
+                          <item.icon />
+                          <span>{item.label}</span>
                         </SidebarMenuButton>
                     </Link>
                 </SidebarMenuItem>
             ))}
            <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Ayuda">
-                  <a href="#">
+                  <a>
                     <CircleHelp />
                     <span>Ayuda</span>
                   </a>
