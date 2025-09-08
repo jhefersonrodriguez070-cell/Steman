@@ -1,3 +1,4 @@
+
 import AppHeader from "@/components/app-header";
 import { CurrencyProvider } from "@/context/currency-context";
 import { WorkshopProvider } from "@/context/workshop-context";

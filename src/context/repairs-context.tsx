@@ -101,7 +101,7 @@ export const RepairsProvider = ({ children }: RepairsProviderProps) => {
   const markAsPickedUp = (ticketId: string) => {
     setTickets(prevTickets =>
       prevTickets.map(ticket =>
-        ticket.id === ticketId ? { ...ticket, status: 'Entregado', location: 'Entregado', departureDate: new Date().toISOString() } : ticket
+        ticket.id === ticketId ? { ...ticket, status: 'Entregado', location: 'Entregado', departureDate: new Date().toISOString(), paymentStatus: 'PAGADO' } : ticket
       )
     );
   }
@@ -113,3 +113,4 @@ export const RepairsProvider = ({ children }: RepairsProviderProps) => {
   );
 
     
+
