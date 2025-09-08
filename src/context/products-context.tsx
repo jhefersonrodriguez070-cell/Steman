@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
@@ -9,6 +10,7 @@ interface ProductsContextType {
   updateProduct: (product: Product) => void;
   deleteProduct: (productId: string) => void;
   getProductById: (productId: string) => Product | undefined;
+  deductStock: (productId: string, quantity: number) => boolean;
 }
 
 export const ProductsContext = createContext<ProductsContextType>({
@@ -17,6 +19,7 @@ export const ProductsContext = createContext<ProductsContextType>({
   updateProduct: () => {},
   deleteProduct: () => {},
   getProductById: () => undefined,
+  deductStock: () => false,
 });
 
 interface ProductsProviderProps {
@@ -64,11 +67,24 @@ export const ProductsProvider = ({ children }: ProductsProviderProps) => {
   };
 
   const getProductById = (productId: string) => {
-    return products.find(product => product.id === productId);
+    // Also check for numeric part if full ID with prefix is not found
+    return products.find(product => product.id === productId || product.id.split('-')[1] === productId);
+  }
+  
+  const deductStock = (productId: string, quantity: number): boolean => {
+    const product = getProductById(productId);
+    if (!product || product.stock < quantity) {
+      return false; // Not enough stock or product not found
+    }
+
+    const updatedProduct = { ...product, stock: product.stock - quantity };
+    updateProduct(updatedProduct);
+    return true;
   }
 
+
   return (
-    <ProductsContext.Provider value={{ products, addProduct, updateProduct, deleteProduct, getProductById }}>
+    <ProductsContext.Provider value={{ products, addProduct, updateProduct, deleteProduct, getProductById, deductStock }}>
       {children}
     </ProductsContext.Provider>
   );

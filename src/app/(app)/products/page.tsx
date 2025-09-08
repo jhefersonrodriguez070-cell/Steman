@@ -59,13 +59,13 @@ export default function ProductsPage() {
 
   const getStockBadgeVariant = (stock: number): "destructive" | "secondary" | "default" => {
     if (stock === 0) return "destructive";
-    if (stock < 25) return "secondary"; // Will look orange/yellow
+    if (stock < 10) return "secondary"; // Will look orange/yellow
     return "default"; // Will look green
   };
 
   const getStockLabel = (stock: number) => {
     if (stock === 0) return "Agotado";
-    if (stock < 25) return "Bajo Stock";
+    if (stock < 10) return "Bajo Stock";
     return "En Stock";
   };
 

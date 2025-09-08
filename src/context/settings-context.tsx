@@ -17,6 +17,15 @@ export type Expense = {
   date: string;
 }
 
+export type Sale = {
+  id: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  total: number;
+  date: string;
+}
+
 interface SettingsContextType {
   technicians: string[];
   setTechnicians: React.Dispatch<React.SetStateAction<string[]>>;
@@ -27,6 +36,8 @@ interface SettingsContextType {
   removeCommitment: (id: string) => void;
   expenses: Expense[];
   addExpense: (expense: Expense) => void;
+  sales: Sale[];
+  addSale: (sale: Sale) => void;
 }
 
 export const SettingsContext = createContext<SettingsContextType>({
@@ -39,6 +50,8 @@ export const SettingsContext = createContext<SettingsContextType>({
   removeCommitment: () => {},
   expenses: [],
   addExpense: () => {},
+  sales: [],
+  addSale: () => {},
 });
 
 interface SettingsProviderProps {
@@ -50,6 +63,7 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
   const [dailyGoal, setDailyGoal] = useState<number>(1000);
   const [commitments, setCommitments] = useState<PaymentCommitment[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [sales, setSales] = useState<Sale[]>([]);
 
   useEffect(() => {
     try {
@@ -66,12 +80,16 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
       const savedExpenses = localStorage.getItem('expenses');
       if (savedExpenses) setExpenses(JSON.parse(savedExpenses));
 
+      const savedSales = localStorage.getItem('sales');
+      if (savedSales) setSales(JSON.parse(savedSales));
+
     } catch (error) {
       console.error("Failed to parse settings from localStorage", error);
       setTechnicians(initialTechnicians);
       setDailyGoal(1000);
       setCommitments([]);
       setExpenses([]);
+      setSales([]);
     }
   }, []);
 
@@ -81,10 +99,11 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
       localStorage.setItem('dailyGoal', JSON.stringify(dailyGoal));
       localStorage.setItem('commitments', JSON.stringify(commitments));
       localStorage.setItem('expenses', JSON.stringify(expenses));
+      localStorage.setItem('sales', JSON.stringify(sales));
     } catch (error) {
       console.error("Failed to save settings to localStorage", error);
     }
-  }, [technicians, dailyGoal, commitments, expenses]);
+  }, [technicians, dailyGoal, commitments, expenses, sales]);
 
   const addCommitment = (commitment: PaymentCommitment) => {
     setCommitments(prev => [...prev, commitment]);
@@ -98,12 +117,17 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
     setExpenses(prev => [...prev, expense]);
   }
 
+  const addSale = (sale: Sale) => {
+    setSales(prev => [...prev, sale]);
+  }
+
   return (
     <SettingsContext.Provider value={{ 
         technicians, setTechnicians, 
         dailyGoal, setDailyGoal,
         commitments, addCommitment, removeCommitment,
-        expenses, addExpense
+        expenses, addExpense,
+        sales, addSale
     }}>
       {children}
     </SettingsContext.Provider>

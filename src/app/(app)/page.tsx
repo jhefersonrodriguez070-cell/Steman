@@ -17,13 +17,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Wrench, PackageX, DollarSign, ArrowUpRight, BarChart3, Target, Edit, CheckCircle2, AlertCircle, TrendingDown, TrendingUp, Wallet, ShoppingCart, Trash2, PlusCircle, CreditCard } from "lucide-react";
+import { Wrench, PackageX, DollarSign, ArrowUpRight, BarChart3, Target, Edit, CheckCircle2, AlertCircle, TrendingDown, TrendingUp, Wallet, ShoppingCart, Trash2, PlusCircle, CreditCard, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState, useContext } from "react";
 import { CurrencyContext } from "@/context/currency-context";
 import { RepairsContext } from "@/context/repairs-context";
-import { SettingsContext, PaymentCommitment } from "@/context/settings-context";
+import { SettingsContext, PaymentCommitment, Expense, Sale } from "@/context/settings-context";
 import {
   Dialog,
   DialogContent,
@@ -38,6 +38,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import { ProductsContext } from "@/context/products-context";
 
 export default function DashboardPage() {
     const { currencySymbol } = useContext(CurrencyContext);
@@ -49,14 +50,20 @@ export default function DashboardPage() {
       addCommitment,
       removeCommitment,
       expenses,
-      addExpense 
+      addExpense,
+      sales
     } = useContext(SettingsContext);
+    const { getProductById } = useContext(ProductsContext);
+
     const [isGoalDialogOpen, setIsGoalDialogOpen] = useState(false);
     const [isResultsDialogOpen, setIsResultsDialogOpen] = useState(false);
     const [isCommitmentDialogOpen, setIsCommitmentDialogOpen] = useState(false);
     const [newGoal, setNewGoal] = useState(dailyGoal.toString());
     const [newCommitmentName, setNewCommitmentName] = useState("");
     const [newCommitmentAmount, setNewCommitmentAmount] = useState("");
+    const [isViewProductDialogOpen, setIsViewProductDialogOpen] = useState(false);
+    const [selectedProduct, setSelectedProduct] = useState(null);
+
 
     const { toast } = useToast();
 
@@ -83,6 +90,8 @@ export default function DashboardPage() {
         return acc;
     }, 0)
 
+    const totalSalesIncome = sales.reduce((acc, sale) => acc + sale.total, 0);
+
     const totalWarrantyCosts = tickets.reduce((acc, ticket) => {
         if (ticket.paymentStatus === 'GARANTIA' && ticket.warrantyCost) {
             return acc + ticket.warrantyCost;
@@ -93,7 +102,7 @@ export default function DashboardPage() {
     const totalCommitmentExpenses = expenses.reduce((acc, expense) => acc + expense.amount, 0);
 
     const totalExpenses = totalWarrantyCosts + totalCommitmentExpenses;
-    const netTotal = totalRepairIncome - totalExpenses;
+    const netTotal = totalRepairIncome + totalSalesIncome - totalExpenses;
 
     const repairIncomes = tickets.filter(t => t.paymentStatus === 'PAGADO' || t.paymentStatus === 'ABONADO');
     const warrantyExpenses = tickets.filter(t => t.paymentStatus === 'GARANTIA' && t.warrantyCost && t.warrantyCost > 0);
@@ -171,6 +180,15 @@ export default function DashboardPage() {
     }
 
     const weeklyStats = getWeeklyStats();
+
+    const handleViewProduct = (productId: string) => {
+        const product = getProductById(productId);
+        if (product) {
+            setSelectedProduct(product as any);
+            setIsViewProductDialogOpen(true);
+        }
+    }
+
 
     return (
         <div className="flex flex-col gap-8">
@@ -307,9 +325,24 @@ export default function DashboardPage() {
                                 </div>
                                 <div>
                                     <h3 className="font-semibold mb-2 flex items-center gap-2 text-green-600"><ShoppingCart className="h-5 w-5"/>Ingresos por Venta de Refacciones</h3>
-                                     <Card className="h-24 flex items-center justify-center">
-                                        <p className="text-sm text-muted-foreground">Próximamente...</p>
-                                    </Card>
+                                     <ScrollArea className="h-40 rounded-md border">
+                                        <div className="p-4 space-y-2">
+                                        {sales.length > 0 ? sales.map(sale => (
+                                            <div key={sale.id} className="flex justify-between text-sm">
+                                                <div className="flex items-center gap-2">
+                                                     <Button variant="link" size="sm" className="p-0 h-auto" onClick={() => handleViewProduct(sale.productId)}>
+                                                        {sale.productName} (x{sale.quantity})
+                                                    </Button>
+                                                </div>
+                                                <span className="font-medium">{currencySymbol}{sale.total.toFixed(2)}</span>
+                                            </div>
+                                        )) : <p className="text-sm text-muted-foreground">No hay ingresos por ventas de refacciones.</p>}
+                                        </div>
+                                    </ScrollArea>
+                                     <div className="flex justify-between font-bold text-sm mt-2 pr-2">
+                                        <span>Total Ventas:</span>
+                                        <span>{currencySymbol}{totalSalesIncome.toFixed(2)}</span>
+                                    </div>
                                 </div>
                             </div>
 

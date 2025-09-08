@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { PlusCircle, X, ChevronRight, CheckCircle, XCircle, ListTodo, Play, Pause, Timer, PackageSearch } from 'lucide-react';
+import { PlusCircle, X, ChevronRight, CheckCircle, XCircle, ListTodo, Play, Pause, Timer, PackageSearch, Settings2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { RepairsContext } from '@/context/repairs-context';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -26,6 +26,7 @@ import {
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { RepairTicket } from '@/lib/data';
+import { ManagePartsDialog } from './_components/manage-parts-dialog';
 
 const processSteps = [
   "Verificación de Accesorios",
@@ -47,6 +48,8 @@ export default function WorkflowPage() {
   const [processToPause, setProcessToPause] = useState<string | null>(null);
   const [pauseReason, setPauseReason] = useState<"Falta de tiempo" | "Pendiente por repuesto">("Falta de tiempo");
   const [selectedProcessId, setSelectedProcessId] = useState<string | null>(null);
+  const [isManagePartsOpen, setIsManagePartsOpen] = useState(false);
+  const [processForParts, setProcessForParts] = useState<string | null>(null);
 
   const { toast } = useToast();
 
@@ -118,6 +121,11 @@ export default function WorkflowPage() {
         updateTicket(updatedTicket);
     }
     toast({ title: 'Proceso finalizado', description: `La orden #${processId} ha sido marcada como terminada.`});
+  }
+
+  const handleOpenPartsManager = (processId: string) => {
+    setProcessForParts(processId);
+    setIsManagePartsOpen(true);
   }
 
   return (
@@ -224,6 +232,12 @@ export default function WorkflowPage() {
         </AlertDialogContent>
        </AlertDialog>
 
+        <ManagePartsDialog
+            isOpen={isManagePartsOpen}
+            onOpenChange={setIsManagePartsOpen}
+            processId={processForParts}
+        />
+
       <ScrollArea className="flex-1 w-full whitespace-nowrap">
         <div className="flex gap-6 pb-4">
           {activeProcesses.map((process, index) => (
@@ -275,6 +289,16 @@ export default function WorkflowPage() {
 
                             {isActive && process.status === 'active' && (
                                 <div className='mt-2 space-y-2'>
+                                {stepIndex === 2 && ( // Coste de Reparacion
+                                    <div className="flex gap-2 items-center">
+                                         <Button size="sm" onClick={() => handleCompleteStep(process.id, process.currentStep)}>
+                                            Completar Paso <ChevronRight className="ml-2 h-4 w-4" />
+                                         </Button>
+                                         <Button size="sm" variant="outline" onClick={() => handleOpenPartsManager(process.id)}>
+                                             <Settings2 className="mr-2 h-4 w-4" /> Gestionar Repuestos
+                                         </Button>
+                                    </div>
+                                )}
                                 {stepIndex === 3 && ( // Authorization Step
                                     <>
                                     <p className='text-xs text-muted-foreground'>¿El cliente aprueba la reparación?</p>
@@ -288,7 +312,7 @@ export default function WorkflowPage() {
                                     </div>
                                     </>
                                 )}
-                                {stepIndex !== 3 && stepIndex !== 6 && (
+                                {stepIndex !== 2 && stepIndex !== 3 && stepIndex !== 6 && (
                                      <Button size="sm" onClick={() => handleCompleteStep(process.id, process.currentStep)}>
                                         Completar Paso <ChevronRight className="ml-2 h-4 w-4" />
                                      </Button>
