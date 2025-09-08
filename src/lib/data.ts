@@ -26,8 +26,9 @@ export type RepairTicket = {
   customer: string;
   device: string;
   technician: string;
-  status: 'Pendiente' | 'En Progreso' | 'Completado' | 'Cancelado' | 'En Revisión' | 'En cola de espera' | 'En reparación';
+  status: 'Pendiente' | 'En Progreso' | 'Completado' | 'Cancelado' | 'En Revisión' | 'En cola de espera' | 'En reparación' | 'Entregado';
   createdAt: string; // ISO date string
+  departureDate?: string; // ISO date string for when it was delivered
   issue: string;
   color: string;
   repairCost: number;
@@ -102,7 +103,7 @@ export const phoneColors = [
     'Cobre', 'Bronce / Marrón', 'Titanio / Grafito', 'Beige', 'Transparente / Traslúcido'
 ];
 
-export const repairStatuses = ['En cola de espera', 'En Revisión', 'En reparación', 'Completado', 'Cancelado'];
+export const repairStatuses = ['En cola de espera', 'En Revisión', 'En reparación', 'Completado', 'Cancelado', 'Entregado'];
 
 export const paymentStatuses = ['PAGADO', 'PENDIENTE', 'GARANTIA', 'ABONADO', 'ARISTY'];
 

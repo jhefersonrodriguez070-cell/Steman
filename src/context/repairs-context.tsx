@@ -13,6 +13,7 @@ interface RepairsContextType {
   getTicketById: (ticketId: string) => RepairTicket | undefined;
   createWarrantyTicket: (originalTicket: RepairTicket) => void;
   recordWarrantyCost: (ticketId: string, cost: number) => void;
+  markAsPickedUp: (ticketId: string) => void;
 }
 
 export const RepairsContext = createContext<RepairsContextType>({
@@ -23,6 +24,7 @@ export const RepairsContext = createContext<RepairsContextType>({
   getTicketById: () => undefined,
   createWarrantyTicket: () => {},
   recordWarrantyCost: () => {},
+  markAsPickedUp: () => {},
 });
 
 interface RepairsProviderProps {
@@ -96,11 +98,18 @@ export const RepairsProvider = ({ children }: RepairsProviderProps) => {
     );
   }
 
+  const markAsPickedUp = (ticketId: string) => {
+    setTickets(prevTickets =>
+      prevTickets.map(ticket =>
+        ticket.id === ticketId ? { ...ticket, status: 'Entregado', location: 'Entregado', departureDate: new Date().toISOString() } : ticket
+      )
+    );
+  }
+
   return (
-    <RepairsContext.Provider value={{ tickets, addTicket, updateTicket, deleteTicket, getTicketById, createWarrantyTicket, recordWarrantyCost }}>
+    <RepairsContext.Provider value={{ tickets, addTicket, updateTicket, deleteTicket, getTicketById, createWarrantyTicket, recordWarrantyCost, markAsPickedUp }}>
       {children}
     </RepairsContext.Provider>
   );
-};
 
     

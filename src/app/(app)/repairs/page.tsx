@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { RepairTicket } from "@/lib/data";
-import { Search, PlusCircle, MoreHorizontal, Trash2, ShieldCheck, ShieldAlert, Copy } from "lucide-react";
+import { Search, PlusCircle, MoreHorizontal, Trash2, ShieldCheck, ShieldAlert, Copy, Truck } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,6 +53,7 @@ import {
 import { WarrantyDialog } from "./_components/warranty-dialog";
 import { ManageWarrantyDialog } from "./_components/manage-warranty-dialog";
 import { useToast } from "@/hooks/use-toast";
+import { PickupDialog } from "./_components/pickup-dialog";
 
 export default function RepairsPage() {
   const { tickets, addTicket, updateTicket, deleteTicket, recordWarrantyCost } = useContext(RepairsContext);
@@ -62,10 +63,12 @@ export default function RepairsPage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isWarrantyDialogOpen, setIsWarrantyDialogOpen] = useState(false);
   const [isManageWarrantyDialogOpen, setIsManageWarrantyDialogOpen] = useState(false);
+  const [isPickupDialogOpen, setIsPickupDialogOpen] = useState(false);
   const [ticketToDelete, setTicketToDelete] = useState<RepairTicket | null>(null);
   const [selectedTicket, setSelectedTicket] = useState<RepairTicket | null>(null);
   const [ticketToEdit, setTicketToEdit] = useState<RepairTicket | null>(null);
   const [ticketForWarranty, setTicketForWarranty] = useState<RepairTicket | null>(null);
+  const [ticketForPickup, setTicketForPickup] = useState<RepairTicket | null>(null);
   const [filterMonth, setFilterMonth] = useState<string>("all");
   const { currencySymbol } = useContext(CurrencyContext);
   const { toast } = useToast();
@@ -112,6 +115,11 @@ export default function RepairsPage() {
     setIsManageWarrantyDialogOpen(true);
   }
 
+  const handlePickup = (ticket: RepairTicket) => {
+    setTicketForPickup(ticket);
+    setIsPickupDialogOpen(true);
+  }
+
   const handleCopyToClipboard = (id: string) => {
     navigator.clipboard.writeText(id);
     toast({
@@ -127,6 +135,7 @@ export default function RepairsPage() {
       case "En Revisión": return <Badge variant="secondary">{status}</Badge>;
       case "Completado": return <Badge variant="secondary" className="bg-green-600 text-white">{status}</Badge>;
       case "Cancelado": return <Badge variant="destructive">{status}</Badge>;
+      case "Entregado": return <Badge variant="secondary" className="bg-blue-600 text-white">{status}</Badge>;
       default: return <Badge>{status}</Badge>;
     }
   };
@@ -210,6 +219,11 @@ export default function RepairsPage() {
             onOpenChange={setIsManageWarrantyDialogOpen}
             ticket={ticketForWarranty}
             onSave={recordWarrantyCost}
+        />
+        <PickupDialog 
+            isOpen={isPickupDialogOpen}
+            onOpenChange={setIsPickupDialogOpen}
+            ticket={ticketForPickup}
         />
         <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
             <AlertDialogContent>
@@ -297,6 +311,10 @@ export default function RepairsPage() {
                         <DropdownMenuItem onClick={() => handleViewDetails(ticket)}>Ver Detalles</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleEdit(ticket)}>Editar Orden</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleGenerateInvoice(ticket)}>Generar Factura</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handlePickup(ticket)} disabled={ticket.status === 'Entregado'}>
+                            <Truck className="mr-2 h-4 w-4" />
+                            Registrar Recogida
+                        </DropdownMenuItem>
                         {ticket.paymentStatus === 'GARANTIA' && (
                             <DropdownMenuItem onClick={() => handleManageWarranty(ticket)} className="text-amber-600 focus:text-amber-700">
                                 <ShieldAlert className="mr-2 h-4 w-4" />
