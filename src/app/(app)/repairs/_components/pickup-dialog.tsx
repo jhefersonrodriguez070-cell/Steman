@@ -71,7 +71,7 @@ export function PickupDialog({ isOpen, onOpenChange, ticket }: PickupDialogProps
              <div className="grid grid-cols-2 gap-4 text-sm">
                  <div>
                     <p className="font-medium text-muted-foreground">Estado Actual</p>
-                    <p><Badge variant="secondary">{ticket.status}</Badge></p>
+                    <div><Badge variant="secondary">{ticket.status}</Badge></div>
                  </div>
                   <div>
                     <p className="font-medium text-muted-foreground">Fecha de Ingreso</p>
