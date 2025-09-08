@@ -38,7 +38,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { ProductsContext } from "@/context/products-context";
+import { ProductsContext, Product } from "@/context/products-context";
 
 export default function DashboardPage() {
     const { currencySymbol } = useContext(CurrencyContext);
@@ -62,7 +62,7 @@ export default function DashboardPage() {
     const [newCommitmentName, setNewCommitmentName] = useState("");
     const [newCommitmentAmount, setNewCommitmentAmount] = useState("");
     const [isViewProductDialogOpen, setIsViewProductDialogOpen] = useState(false);
-    const [selectedProduct, setSelectedProduct] = useState(null);
+    const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
 
     const { toast } = useToast();
@@ -298,7 +298,7 @@ export default function DashboardPage() {
                             Ver Resultado
                         </Button>
                     </DialogTrigger>
-                    <DialogContent className="max-w-4xl">
+                    <DialogContent className="max-w-5xl">
                         <DialogHeader>
                             <DialogTitle>Resultado Financiero</DialogTitle>
                             <DialogDescription>Desglose de ingresos y egresos del taller.</DialogDescription>

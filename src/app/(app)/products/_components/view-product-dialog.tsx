@@ -181,3 +181,5 @@ export function ViewProductDialog({ isOpen, onOpenChange, product, onUpdate }: V
         </Dialog>
     )
 }
+
+    
