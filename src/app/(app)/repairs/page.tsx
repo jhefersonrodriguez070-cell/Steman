@@ -257,6 +257,7 @@ export default function RepairsPage() {
                 <TableHead className="py-2">Dispositivo</TableHead>
                 <TableHead className="py-2">Técnico</TableHead>
                 <TableHead className="py-2">Estado</TableHead>
+                <TableHead className="py-2">Estado de Valor</TableHead>
                 <TableHead className="py-2">Fecha</TableHead>
                 <TableHead className="py-2">Coste</TableHead>
                 <TableHead className="py-2">Ubicación</TableHead>
@@ -279,6 +280,7 @@ export default function RepairsPage() {
                   <TableCell className="py-1.5">{ticket.device}</TableCell>
                   <TableCell className="py-1.5">{ticket.technician}</TableCell>
                   <TableCell className="py-1.5">{getStatusBadge(ticket.status)}</TableCell>
+                  <TableCell className="py-1.5"><Badge variant="outline">{ticket.paymentStatus}</Badge></TableCell>
                   <TableCell className="py-1.5">{formatDate(ticket.createdAt)}</TableCell>
                   <TableCell className="py-1.5">{currencySymbol}{ticket.repairCost.toFixed(2)}</TableCell>
                   <TableCell className="py-1.5">{ticket.location}</TableCell>
