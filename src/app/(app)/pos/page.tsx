@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useContext } from "react";
@@ -14,10 +15,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { products, type Product } from "@/lib/data";
+import { ProductsContext, Product } from "@/context/products-context";
 import { Search, PlusCircle, MinusCircle, X, Percent, Receipt } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { CurrencyContext } from "@/context/currency-context";
+import { SettingsContext } from "@/context/settings-context";
+import { useToast } from "@/hooks/use-toast";
 
 type CartItem = {
   product: Product;
@@ -26,25 +28,43 @@ type CartItem = {
 
 export default function PosPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
-  const { currency } = useContext(CurrencyContext);
+  const { currencySymbol } = useContext(CurrencyContext);
+  const { products, deductStock } = useContext(ProductsContext);
+  const { addSale } = useContext(SettingsContext);
+  const { toast } = useToast();
 
   const addToCart = (product: Product) => {
+    if (product.stock <= 0) {
+      toast({ title: "Sin Stock", description: "Este producto está agotado.", variant: "destructive" });
+      return;
+    }
     setCart((prevCart) => {
       const existingItem = prevCart.find(
         (item) => item.product.id === product.id
       );
       if (existingItem) {
-        return prevCart.map((item) =>
-          item.product.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
+        if (existingItem.quantity < product.stock) {
+          return prevCart.map((item) =>
+            item.product.id === product.id
+              ? { ...item, quantity: item.quantity + 1 }
+              : item
+          );
+        } else {
+            toast({ title: "Límite de Stock", description: `No puedes añadir más de ${product.stock} unidades.`, variant: "destructive"});
+            return prevCart;
+        }
       }
       return [...prevCart, { product, quantity: 1 }];
     });
   };
 
   const updateQuantity = (productId: string, newQuantity: number) => {
+    const productInCart = cart.find(item => item.product.id === productId)?.product;
+    if (productInCart && newQuantity > productInCart.stock) {
+        toast({ title: "Stock Insuficiente", description: `Solo hay ${productInCart.stock} unidades disponibles.`, variant: "destructive" });
+        return;
+    }
+
     if (newQuantity <= 0) {
       setCart((prevCart) =>
         prevCart.filter((item) => item.product.id !== productId)
@@ -64,6 +84,32 @@ export default function PosPage() {
   );
   const tax = subtotal * 0.07; // Example 7% tax
   const total = subtotal + tax;
+
+  const handleFinalizeSale = () => {
+    let allSucceeded = true;
+    cart.forEach(item => {
+      const success = deductStock(item.product.id, item.quantity);
+      if(success) {
+        addSale({
+          id: `sale-${Date.now()}-${item.product.id}`,
+          productId: item.product.id,
+          productName: item.product.name,
+          quantity: item.quantity,
+          total: item.product.price * item.quantity,
+          date: new Date().toISOString()
+        })
+      } else {
+        allSucceeded = false;
+      }
+    });
+
+    if (allSucceeded) {
+      toast({ title: "Venta Finalizada", description: "El stock ha sido actualizado correctamente." });
+      setCart([]);
+    } else {
+      toast({ title: "Error en Venta", description: "No se pudo procesar la venta para algunos artículos por falta de stock.", variant: "destructive" });
+    }
+  }
 
   return (
     <div className="flex flex-col gap-4 h-[calc(100vh-8rem)]">
@@ -93,7 +139,7 @@ export default function PosPage() {
                     />
                     <div className="p-2">
                     <p className="text-xs font-medium truncate">{product.name}</p>
-                    <p className="text-sm font-semibold text-primary">{currency}{product.price.toFixed(2)}</p>
+                    <p className="text-sm font-semibold text-primary">{currencySymbol}{product.price.toFixed(2)}</p>
                     </div>
                 </Card>
                 ))}
@@ -140,7 +186,7 @@ export default function PosPage() {
                         </div>
                         <div className="text-right">
                         <p className="font-semibold">
-                            {currency}{(item.product.price * item.quantity).toFixed(2)}
+                            {currencySymbol}{(item.product.price * item.quantity).toFixed(2)}
                         </p>
                         <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground" onClick={() => updateQuantity(item.product.id, 0)}>
                             <X className="h-4 w-4"/>
@@ -164,18 +210,18 @@ export default function PosPage() {
                 <div className="w-full space-y-2 text-sm">
                     <div className="flex justify-between">
                         <span>Subtotal</span>
-                        <span>{currency}{subtotal.toFixed(2)}</span>
+                        <span>{currencySymbol}{subtotal.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between">
                         <span>Impuestos (7%)</span>
-                        <span>{currency}{tax.toFixed(2)}</span>
+                        <span>{currencySymbol}{tax.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between font-bold text-lg">
                         <span>Total</span>
-                        <span>{currency}{total.toFixed(2)}</span>
+                        <span>{currencySymbol}{total.toFixed(2)}</span>
                     </div>
                 </div>
-                <Button size="lg" className="w-full" disabled={cart.length === 0}>
+                <Button size="lg" className="w-full" disabled={cart.length === 0} onClick={handleFinalizeSale}>
                     <Receipt className="mr-2 h-4 w-4" />
                     Finalizar Venta
                 </Button>
@@ -185,3 +231,5 @@ export default function PosPage() {
     </div>
   );
 }
+
+    
