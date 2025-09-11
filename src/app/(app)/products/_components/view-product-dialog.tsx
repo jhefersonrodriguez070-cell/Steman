@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { productCategories } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
+import { formatDate } from "@/lib/utils";
 
 
 interface ViewProductDialogProps {
@@ -59,12 +60,6 @@ export function ViewProductDialog({ isOpen, onOpenChange, product, onUpdate }: V
             title: "Producto Actualizado",
             description: "Los cambios se han guardado correctamente.",
         });
-    }
-
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-        const adjustedDate = new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
-        return new Intl.DateTimeFormat('es-ES', { year: 'numeric', month: 'long', day: 'numeric' }).format(adjustedDate);
     }
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -181,5 +176,3 @@ export function ViewProductDialog({ isOpen, onOpenChange, product, onUpdate }: V
         </Dialog>
     )
 }
-
-    

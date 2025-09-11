@@ -40,7 +40,6 @@ import {
 } from "@/components/ui/alert-dialog"
 import { NewRepairOrderDialog } from "./_components/new-repair-order-dialog";
 import { ViewRepairOrderDialog } from "./_components/view-repair-order-dialog";
-import { InvoiceDialog } from "./_components/invoice-dialog";
 import { CurrencyContext } from "@/context/currency-context";
 import { RepairsContext } from "@/context/repairs-context";
 import {
@@ -54,12 +53,12 @@ import { WarrantyDialog } from "./_components/warranty-dialog";
 import { ManageWarrantyDialog } from "./_components/manage-warranty-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { PickupDialog } from "./_components/pickup-dialog";
+import { formatDate } from "@/lib/utils";
 
 export default function RepairsPage() {
   const { tickets, addTicket, updateTicket, deleteTicket, recordWarrantyCost } = useContext(RepairsContext);
   const [isNewOrderDialogOpen, setIsNewOrderDialogOpen] = useState(false);
   const [isViewOrderDialogOpen, setIsViewOrderDialogOpen] = useState(false);
-  const [isInvoiceDialogOpen, setIsInvoiceDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isWarrantyDialogOpen, setIsWarrantyDialogOpen] = useState(false);
   const [isManageWarrantyDialogOpen, setIsManageWarrantyDialogOpen] = useState(false);
@@ -90,11 +89,6 @@ export default function RepairsPage() {
   const handleViewDetails = (ticket: RepairTicket) => {
     setSelectedTicket(ticket);
     setIsViewOrderDialogOpen(true);
-  }
-
-  const handleGenerateInvoice = (ticket: RepairTicket) => {
-    setSelectedTicket(ticket);
-    setIsInvoiceDialogOpen(true);
   }
 
   const confirmDelete = (ticket: RepairTicket) => {
@@ -142,7 +136,7 @@ export default function RepairsPage() {
 
   const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
-  const formatDate = (dateString: string) => {
+  const simpleFormatDate = (dateString: string) => {
     const date = new Date(dateString);
     const adjustedDate = new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
     return new Intl.DateTimeFormat('es-ES', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(adjustedDate);
@@ -169,13 +163,14 @@ export default function RepairsPage() {
         });
 
     return filtered.sort((a, b) => {
-      const aCompleted = a.status === 'Completado';
-      const bCompleted = b.status === 'Completado';
+      const aCompleted = a.status === 'Completado' || a.status === 'Entregado';
+      const bCompleted = b.status === 'Completado' || b.status === 'Entregado';
 
       if (aCompleted && !bCompleted) return 1;
       if (!aCompleted && bCompleted) return -1;
       
-      return 0; // Keep original order for same-status items
+      // If status is the same, sort by creation date (newest first)
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
   }, [tickets, filterMonth]);
 
@@ -214,11 +209,6 @@ export default function RepairsPage() {
         onOpenChange={setIsViewOrderDialogOpen}
         ticket={selectedTicket}
        />
-        <InvoiceDialog
-            isOpen={isInvoiceDialogOpen}
-            onOpenChange={setIsInvoiceDialogOpen}
-            ticket={selectedTicket}
-        />
         <WarrantyDialog
             isOpen={isWarrantyDialogOpen}
             onOpenChange={setIsWarrantyDialogOpen}
@@ -304,7 +294,7 @@ export default function RepairsPage() {
                   <TableCell className="py-1.5">{ticket.technician}</TableCell>
                   <TableCell className="py-1.5">{getStatusBadge(ticket.status)}</TableCell>
                   <TableCell className="py-1.5"><Badge variant="outline">{ticket.paymentStatus}</Badge></TableCell>
-                  <TableCell className="py-1.5">{formatDate(ticket.createdAt)}</TableCell>
+                  <TableCell className="py-1.5">{simpleFormatDate(ticket.createdAt)}</TableCell>
                   <TableCell className="py-1.5">{currencySymbol}{ticket.repairCost.toFixed(2)}</TableCell>
                   <TableCell className="py-1.5">{ticket.location}</TableCell>
                   <TableCell className="py-1.5">{ticket.depositAmount ? `${currencySymbol}${ticket.depositAmount.toFixed(2)}` : 'N/A'}</TableCell>
@@ -319,7 +309,6 @@ export default function RepairsPage() {
                         <DropdownMenuLabel>Acciones</DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => handleViewDetails(ticket)}>Ver Detalles</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handleEdit(ticket)}>Editar Orden</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleGenerateInvoice(ticket)}>Generar Factura</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => handlePickup(ticket)} disabled={ticket.status === 'Entregado'}>
                             <Truck className="mr-2 h-4 w-4" />
                             Registrar Recogida

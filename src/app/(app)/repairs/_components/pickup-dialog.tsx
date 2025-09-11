@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle } from "lucide-react";
 import { RepairsContext } from "@/context/repairs-context";
 import { useToast } from "@/hooks/use-toast";
+import { formatDate } from "@/lib/utils";
 
 
 interface PickupDialogProps {
@@ -39,13 +40,6 @@ export function PickupDialog({ isOpen, onOpenChange, ticket }: PickupDialogProps
     });
     onOpenChange(false);
   }
-
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return 'N/A';
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat('es-ES', { year: 'numeric', month: 'long', day: 'numeric' }).format(date);
-  };
-
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -78,9 +72,9 @@ export function PickupDialog({ isOpen, onOpenChange, ticket }: PickupDialogProps
                     <p>{formatDate(ticket.createdAt)}</p>
                  </div>
             </div>
-             <p className="text-sm text-center text-muted-foreground pt-4">
+             <div className="text-sm text-center text-muted-foreground pt-4">
                 Al confirmar, el estado cambiará a "Entregado", se registrará la fecha de salida y la ubicación se actualizará.
-             </p>
+             </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
@@ -93,4 +87,3 @@ export function PickupDialog({ isOpen, onOpenChange, ticket }: PickupDialogProps
     </Dialog>
   );
 }
-

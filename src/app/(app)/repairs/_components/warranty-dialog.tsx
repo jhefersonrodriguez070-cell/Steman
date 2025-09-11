@@ -18,6 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { RepairTicket } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { formatDate } from '@/lib/utils';
 
 interface WarrantyDialogProps {
   isOpen: boolean;
@@ -54,11 +55,6 @@ export function WarrantyDialog({ isOpen, onOpenChange }: WarrantyDialogProps) {
       onOpenChange(false);
     }
   };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat('es-ES').format(date);
-  }
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -106,5 +102,3 @@ export function WarrantyDialog({ isOpen, onOpenChange }: WarrantyDialogProps) {
     </Dialog>
   );
 }
-
-    

@@ -13,6 +13,7 @@ import {
   import { Separator } from "@/components/ui/separator";
   import { CurrencyContext } from "@/context/currency-context";
   import { useContext } from "react";
+import { formatDate } from "@/lib/utils";
   
   interface ViewRepairOrderDialogProps {
     isOpen: boolean;
@@ -24,15 +25,6 @@ import {
     const { currencySymbol } = useContext(CurrencyContext);
 
     if (!ticket) return null;
-
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-        return new Intl.DateTimeFormat('es-ES', {
-            year: 'numeric',
-            month: 'numeric',
-            day: 'numeric',
-        });
-    };
   
     return (
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -71,7 +63,7 @@ import {
                 </div>
                  <div>
                     <h4 className="font-semibold text-sm mb-1">Fecha de Ingreso</h4>
-                    <p className="text-muted-foreground">{new Date(ticket.createdAt).toLocaleDateString('es-ES')}</p>
+                    <p className="text-muted-foreground">{formatDate(ticket.createdAt)}</p>
                 </div>
                 <div>
                     <h4 className="font-semibold text-sm mb-1">Estado</h4>
@@ -108,5 +100,3 @@ import {
       </Dialog>
     );
   }
-
-    

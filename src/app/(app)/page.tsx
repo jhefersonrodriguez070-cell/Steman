@@ -313,7 +313,7 @@ export default function DashboardPage() {
                                         {repairIncomes.length > 0 ? repairIncomes.map(ticket => (
                                             <div key={ticket.id} className="flex justify-between text-sm">
                                                 <span>Orden #{ticket.id} ({ticket.customer})</span>
-                                                <span className="font-medium">{currencySymbol}{ticket.paymentStatus === 'PAGADO' ? ticket.repairCost.toFixed(2) : ticket.depositAmount?.toFixed(2)}</span>
+                                                <span className="font-medium">{currencySymbol}{(ticket.paymentStatus === 'PAGADO' ? ticket.repairCost : ticket.depositAmount ?? 0).toFixed(2)}</span>
                                             </div>
                                         )) : <p className="text-sm text-muted-foreground">No hay ingresos por reparaciones.</p>}
                                         </div>
@@ -488,5 +488,3 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-    
