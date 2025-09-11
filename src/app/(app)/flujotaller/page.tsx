@@ -30,6 +30,7 @@ import { ManagePartsDialog } from './_components/manage-parts-dialog';
 import { SettingsContext } from '@/context/settings-context';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RecordingContext } from '@/context/recording-context';
+import { Separator } from '@/components/ui/separator';
 
 const processSteps = [
   "Verificación de Accesorios",
@@ -642,5 +643,3 @@ export default function WorkflowPage() {
     </div>
   );
 }
-
-    
