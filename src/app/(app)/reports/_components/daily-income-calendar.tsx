@@ -4,7 +4,7 @@
 import { useState, useMemo, useContext } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
-import { de } from 'date-fns/locale';
+import { es } from 'date-fns/locale';
 import { SettingsContext, Sale } from '@/context/settings-context';
 import { RepairsContext } from '@/context/repairs-context';
 import { CurrencyContext } from '@/context/currency-context';
@@ -54,6 +54,7 @@ export default function DailyIncomeCalendar() {
   }, [sales, tickets]);
 
   const DayWithIncome = ({ date, ...props }: { date: Date } & any) => {
+    const { displayMonth, ...restProps } = props;
     const dateString = date.toISOString().split('T')[0];
     const income = dailyIncomeData[dateString]?.total || 0;
     
@@ -71,7 +72,7 @@ export default function DailyIncomeCalendar() {
         <Popover>
             <PopoverTrigger asChild disabled={!dayData}>
                 <div 
-                    {...props}
+                    {...restProps}
                     className={`relative ${props.className} ${incomeLevel()} rounded-md`}
                 >
                     {props.children}
@@ -82,7 +83,7 @@ export default function DailyIncomeCalendar() {
                  <PopoverContent className="w-60">
                     <div className="space-y-2">
                         <h4 className="font-medium leading-none">Ingresos del Día</h4>
-                        <p className="text-sm text-muted-foreground">{date.toLocaleDateString()}</p>
+                        <p className="text-sm text-muted-foreground">{date.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
                         <Separator />
                         <div className="flex justify-between text-sm">
                             <span>Ventas:</span>
@@ -115,7 +116,7 @@ export default function DailyIncomeCalendar() {
           mode="single"
           selected={selectedDay}
           onSelect={setSelectedDay}
-          locale={de}
+          locale={es}
           className="p-0"
           components={{
             Day: DayWithIncome,
