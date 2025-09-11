@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { RepairsContext } from '@/context/repairs-context';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
-import { WorkflowContext } from '@/context/workflow-context';
+import { WorkflowContext, WorkflowProcess } from '@/context/workflow-context';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,9 +25,10 @@ import {
 } from "@/components/ui/alert-dialog"
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
-import { RepairTicket } from '@/lib/data';
+import { RepairTicket, finishedDeviceLocations } from '@/lib/data';
 import { ManagePartsDialog } from './_components/manage-parts-dialog';
 import { SettingsContext } from '@/context/settings-context';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const processSteps = [
   "Verificación de Accesorios",
@@ -41,7 +42,7 @@ const processSteps = [
 
 
 export default function WorkflowPage() {
-  const { activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess, advanceStep, updateProcessStatus } = useContext(WorkflowContext);
+  const { activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess, advanceStep, updateProcessStatus, updateProcessLocation } = useContext(WorkflowContext);
   const { getTicketById, updateTicket } = useContext(RepairsContext);
   const { workflowProcessLimit } = useContext(SettingsContext);
   const [newOrderId, setNewOrderId] = useState('');
@@ -52,6 +53,8 @@ export default function WorkflowPage() {
   const [selectedProcessId, setSelectedProcessId] = useState<string | null>(null);
   const [isManagePartsOpen, setIsManagePartsOpen] = useState(false);
   const [processForParts, setProcessForParts] = useState<string | null>(null);
+  const [finalizingProcess, setFinalizingProcess] = useState<{ process: WorkflowProcess; repaired: boolean } | null>(null);
+  const [finalLocation, setFinalLocation] = useState('');
 
   const { toast } = useToast();
 
@@ -95,7 +98,6 @@ export default function WorkflowPage() {
   }
 
   const handleCompleteStep = (processId: string, currentStep: number) => {
-    // Last step is handled separately
     if(currentStep < processSteps.length -1) {
         advanceStep(processId);
     }
@@ -114,16 +116,32 @@ export default function WorkflowPage() {
     }
   }
 
-  const handleFinishProcess = (processId: string, repaired: boolean) => {
-    updateProcessStatus(processId, repaired ? 'completed' : 'rejected');
-    const ticket = getTicketById(processId);
+  const handleFinishProcess = (process: WorkflowProcess, repaired: boolean) => {
+    setFinalizingProcess({ process, repaired });
+  }
+
+  const handleConfirmFinish = () => {
+    if (!finalizingProcess || !finalLocation) {
+        toast({ title: 'Ubicación requerida', description: 'Por favor, selecciona una ubicación final para el equipo.', variant: 'destructive' });
+        return;
+    }
+    
+    const { process, repaired } = finalizingProcess;
+    updateProcessStatus(process.id, repaired ? 'completed' : 'rejected');
+    
+    const ticket = getTicketById(process.id);
     if(ticket) {
         const finalStatus = repaired ? 'Completado' : 'Cancelado';
-        const updatedTicket: RepairTicket = {...ticket, status: finalStatus};
+        const updatedTicket: RepairTicket = {...ticket, status: finalStatus, location: finalLocation };
         updateTicket(updatedTicket);
+        updateProcessLocation(process.id, finalLocation);
     }
-    toast({ title: 'Proceso finalizado', description: `La orden #${processId} ha sido marcada como terminada.`});
+    
+    toast({ title: 'Proceso finalizado', description: `La orden #${process.id} ha sido marcada como terminada.`});
+    setFinalizingProcess(null);
+    setFinalLocation('');
   }
+
 
   const handleOpenPartsManager = (processId: string) => {
     setProcessForParts(processId);
@@ -330,11 +348,36 @@ export default function WorkflowPage() {
                                 )}
                                 {stepIndex === 6 && ( // Terminado Step
                                      <>
-                                        <p className='text-xs text-muted-foreground'>Indica el estado final:</p>
-                                        <div className='flex gap-2'>
-                                            <Button size="sm" variant="outline" onClick={() => handleFinishProcess(process.id, true)}>Reparado</Button>
-                                            <Button size="sm" variant="outline" onClick={() => handleFinishProcess(process.id, false)}>No Reparado</Button>
-                                        </div>
+                                        {finalizingProcess?.process.id !== process.id ? (
+                                            <>
+                                                <p className='text-xs text-muted-foreground'>Indica el estado final:</p>
+                                                <div className='flex gap-2'>
+                                                    <Button size="sm" variant="outline" onClick={() => handleFinishProcess(process, true)}>Reparado</Button>
+                                                    <Button size="sm" variant="outline" onClick={() => handleFinishProcess(process, false)}>No Reparado</Button>
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <div className='space-y-3'>
+                                                <p className='text-xs text-muted-foreground'>
+                                                    Estado final: <span className='font-semibold'>{finalizingProcess.repaired ? 'Reparado' : 'No Reparado'}</span>. 
+                                                    Selecciona la ubicación de guardado.
+                                                </p>
+                                                <Select onValueChange={setFinalLocation}>
+                                                    <SelectTrigger>
+                                                        <SelectValue placeholder="Seleccionar ubicación..." />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {finishedDeviceLocations.map(loc => (
+                                                            <SelectItem key={loc} value={loc}>{loc}</SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                                <div className='flex gap-2'>
+                                                    <Button size="sm" onClick={handleConfirmFinish}>Confirmar</Button>
+                                                    <Button size="sm" variant="ghost" onClick={() => setFinalizingProcess(null)}>Cancelar</Button>
+                                                </div>
+                                            </div>
+                                        )}
                                      </>
                                 )}
                                 </div>
@@ -343,7 +386,7 @@ export default function WorkflowPage() {
                              {process.status !== 'active' && stepIndex === 6 && (
                                 <div className='mt-2'>
                                     <Badge variant={process.status === 'completed' ? 'secondary' : 'destructive'}>
-                                        {process.status === 'completed' ? 'Finalizado: Reparado' : 'Finalizado: No Reparado/Rechazado'}
+                                        {process.status === 'completed' ? `Finalizado: Reparado (${process.ticket.location})` : 'Finalizado: No Reparado/Rechazado'}
                                     </Badge>
                                 </div>
                              )}
@@ -365,3 +408,6 @@ export default function WorkflowPage() {
     </div>
   );
 }
+
+
+    

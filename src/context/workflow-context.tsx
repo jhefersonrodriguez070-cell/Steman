@@ -29,6 +29,7 @@ interface WorkflowContextType {
   advanceStep: (processId: string) => void;
   updateProcessStatus: (processId: string, status: 'completed' | 'rejected') => void;
   addUsedPartsToProcess: (processId: string, parts: UsedPart[]) => void;
+  updateProcessLocation: (processId: string, location: string) => void;
 }
 
 export const WorkflowContext = createContext<WorkflowContextType>({
@@ -41,6 +42,7 @@ export const WorkflowContext = createContext<WorkflowContextType>({
   advanceStep: () => {},
   updateProcessStatus: () => {},
   addUsedPartsToProcess: () => {},
+  updateProcessLocation: () => {},
 });
 
 interface WorkflowProviderProps {
@@ -117,11 +119,20 @@ export const WorkflowProvider = ({ children }: WorkflowProviderProps) => {
   const updateProcessStatus = (processId: string, status: 'completed' | 'rejected') => {
      setActiveProcesses(prev => prev.map(p => {
         if (p.id === processId) {
-            // If rejected at authorization, jump to the last step.
             if (status === 'rejected') {
                 return { ...p, status: 'rejected', currentStep: 6 };
             }
             return { ...p, status: status };
+        }
+        return p;
+    }));
+  }
+
+  const updateProcessLocation = (processId: string, location: string) => {
+    setActiveProcesses(prev => prev.map(p => {
+        if (p.id === processId) {
+            const updatedTicket = { ...p.ticket, location };
+            return { ...p, ticket: updatedTicket };
         }
         return p;
     }));
@@ -147,8 +158,11 @@ export const WorkflowProvider = ({ children }: WorkflowProviderProps) => {
 
 
   return (
-    <WorkflowContext.Provider value={{ activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess, advanceStep, updateProcessStatus, addUsedPartsToProcess }}>
+    <WorkflowContext.Provider value={{ activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess, advanceStep, updateProcessStatus, addUsedPartsToProcess, updateProcessLocation }}>
       {children}
     </WorkflowContext.Provider>
   );
 };
+
+
+    
