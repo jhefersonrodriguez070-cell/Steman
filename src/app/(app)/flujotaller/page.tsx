@@ -296,8 +296,8 @@ export default function WorkflowPage() {
                                          <Button size="sm" onClick={() => handleCompleteStep(process.id, process.currentStep)}>
                                             Completar Paso <ChevronRight className="ml-2 h-4 w-4" />
                                          </Button>
-                                         <Button size="sm" variant="outline" onClick={() => handleOpenPartsManager(process.id)}>
-                                             <Settings2 className="mr-2 h-4 w-4" /> Gestionar Repuestos
+                                         <Button size="icon" variant="outline" onClick={() => handleOpenPartsManager(process.id)}>
+                                             <Settings2 className="h-4 w-4" />
                                          </Button>
                                     </div>
                                 )}
