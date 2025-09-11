@@ -1,15 +1,16 @@
 
 "use client";
 
-import { useState, useRef, useEffect, useContext } from 'react';
+import { useState, useRef, useEffect, useContext, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { Video, Mic, MicOff, VideoOff, Play, Pause, StopCircle, Download } from 'lucide-react';
+import { Video, Mic, MicOff, VideoOff, Play, Pause, StopCircle, Download, Camera } from 'lucide-react';
 import { RepairsContext } from '@/context/repairs-context';
 import { RecordingContext } from '@/context/recording-context';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 
 export default function RecordingPage() {
   const searchParams = useSearchParams();
@@ -24,41 +25,79 @@ export default function RecordingPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isMuted, setIsMuted] = useState(true);
   const [recordedVideoUrl, setRecordedVideoUrl] = useState<string | null>(null);
+  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
+  const [selectedCamera, setSelectedCamera] = useState<string>('');
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
 
   const ticket = orderId ? getTicketById(orderId) : null;
 
-  useEffect(() => {
-    const getCameraPermission = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        setHasCameraPermission(true);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Acceso a Cámara Denegado',
-          description: 'Por favor, activa los permisos de cámara en tu navegador.',
-        });
+  const getCameras = useCallback(async () => {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices.filter(device => device.kind === 'videoinput');
+      setCameras(videoDevices);
+      if (videoDevices.length > 0 && !selectedCamera) {
+        setSelectedCamera(videoDevices[0].deviceId);
       }
-    };
+    } catch (error) {
+      console.error('Error enumerating devices:', error);
+    }
+  }, [selectedCamera]);
 
-    getCameraPermission();
-  }, [toast]);
+  const setupStream = useCallback(async () => {
+    // Stop any existing stream
+    if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+    }
+
+    try {
+      const constraints: MediaStreamConstraints = {
+        audio: true,
+        video: selectedCamera ? { deviceId: { exact: selectedCamera } } : true,
+      };
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      streamRef.current = stream;
+      setHasCameraPermission(true);
+      
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+      
+      // After getting permission, enumerate devices to get labels
+      await getCameras();
+
+    } catch (error) {
+      console.error('Error accessing camera:', error);
+      setHasCameraPermission(false);
+      toast({
+        variant: 'destructive',
+        title: 'Acceso a Cámara Denegado',
+        description: 'Por favor, activa los permisos de cámara en tu navegador.',
+      });
+    }
+  }, [selectedCamera, toast, getCameras]);
+
+  useEffect(() => {
+    setupStream();
+    
+    // Cleanup function
+    return () => {
+        if (streamRef.current) {
+            streamRef.current.getTracks().forEach(track => track.stop());
+        }
+    }
+  }, [setupStream]);
   
   const startRecording = () => {
-    if (videoRef.current && videoRef.current.srcObject) {
+    if (streamRef.current) {
       setRecordedVideoUrl(null);
       recordedChunksRef.current = [];
-      const stream = videoRef.current.srcObject as MediaStream;
-      mediaRecorderRef.current = new MediaRecorder(stream);
+      
+      mediaRecorderRef.current = new MediaRecorder(streamRef.current);
 
       mediaRecorderRef.current.ondataavailable = (event) => {
         if (event.data.size > 0) {
@@ -103,6 +142,10 @@ export default function RecordingPage() {
       setIsPaused(!isPaused);
     }
   };
+  
+  const handleCameraChange = (deviceId: string) => {
+    setSelectedCamera(deviceId);
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -140,6 +183,26 @@ export default function RecordingPage() {
                         </div>
                     )}
                 </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="camera-select">Seleccionar Cámara</Label>
+                   <Select value={selectedCamera} onValueChange={handleCameraChange} disabled={cameras.length === 0 || isRecording}>
+                      <SelectTrigger id="camera-select">
+                        <SelectValue placeholder="Seleccionar cámara..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {cameras.map(camera => (
+                          <SelectItem key={camera.deviceId} value={camera.deviceId}>
+                            <div className="flex items-center gap-2">
+                                <Camera className="h-4 w-4" />
+                                {camera.label || `Cámara ${cameras.indexOf(camera) + 1}`}
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                </div>
+
                  <div className="flex justify-center items-center gap-4">
                     <Button onClick={() => setIsMuted(!isMuted)} variant="outline" size="icon">
                         {isMuted ? <MicOff /> : <Mic />}
