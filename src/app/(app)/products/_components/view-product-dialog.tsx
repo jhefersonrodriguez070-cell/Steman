@@ -22,17 +22,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { productCategories } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/utils";
+import { SettingsContext } from "@/context/settings-context";
 
 
 interface ViewProductDialogProps {
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
     product: Product | null;
-    onUpdate: (product: Product) => void;
 }
 
-export function ViewProductDialog({ isOpen, onOpenChange, product, onUpdate }: ViewProductDialogProps) {
+export function ViewProductDialog({ isOpen, onOpenChange, product }: ViewProductDialogProps) {
     const { currencySymbol } = useContext(CurrencyContext);
+    const { updateProduct } = useContext(SettingsContext);
     const [isEditing, setIsEditing] = useState(false);
     const [editableProduct, setEditableProduct] = useState<Partial<Product>>({});
     const { toast } = useToast();
@@ -50,11 +51,11 @@ export function ViewProductDialog({ isOpen, onOpenChange, product, onUpdate }: V
     if (!product) return null;
 
     const handleSave = () => {
-        const updatedProduct: Product = {
+        const updatedProductData: Product = {
             ...product,
             ...editableProduct
         };
-        onUpdate(updatedProduct);
+        updateProduct(updatedProductData);
         setIsEditing(false);
         toast({
             title: "Producto Actualizado",
@@ -176,3 +177,5 @@ export function ViewProductDialog({ isOpen, onOpenChange, product, onUpdate }: V
         </Dialog>
     )
 }
+
+    

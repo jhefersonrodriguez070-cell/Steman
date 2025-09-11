@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { CurrencyContext } from "@/context/currency-context";
-import { SettingsContext, PaymentCommitment, Sale } from "@/context/settings-context";
+import { SettingsContext, Sale } from "@/context/settings-context";
 import { ProductsContext, Product } from "@/context/products-context";
 import { Separator } from "@/components/ui/separator";
 import { PackagePlus, ShoppingCart, PlusCircle, Search, Trash2, List } from "lucide-react";
@@ -250,3 +250,5 @@ export function ManagePartsDialog({ isOpen, onOpenChange, processId }: ManagePar
     </>
   );
 }
+
+    

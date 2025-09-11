@@ -35,7 +35,7 @@ import { ManageToolsDialog } from "./_components/manage-tools-dialog";
 
 export default function ProductsPage() {
   const { currencySymbol } = useContext(CurrencyContext);
-  const { products, addProduct, updateProduct } = useContext(ProductsContext);
+  const { products, addProduct } = useContext(ProductsContext);
   const [isNewProductDialogOpen, setIsNewProductDialogOpen] = useState(false);
   const [isViewProductDialogOpen, setIsViewProductDialogOpen] = useState(false);
   const [isBarcodeDialogOpen, setIsBarcodeDialogOpen] = useState(false);
@@ -200,7 +200,6 @@ export default function ProductsPage() {
         isOpen={isViewProductDialogOpen}
         onOpenChange={setIsViewProductDialogOpen}
         product={selectedProduct}
-        onUpdate={updateProduct}
       />
       <BarcodeDialog
         isOpen={isBarcodeDialogOpen}
@@ -219,3 +218,5 @@ export default function ProductsPage() {
     </div>
   );
 }
+
+    

@@ -39,6 +39,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { ProductsContext, Product } from "@/context/products-context";
+import { ViewProductDialog } from "@/app/(app)/products/_components/view-product-dialog";
 
 export default function DashboardPage() {
     const { currencySymbol } = useContext(CurrencyContext);
@@ -51,7 +52,8 @@ export default function DashboardPage() {
       removeCommitment,
       expenses,
       addExpense,
-      sales
+      sales,
+      updateProduct
     } = useContext(SettingsContext);
     const { getProductById } = useContext(ProductsContext);
 
@@ -424,6 +426,12 @@ export default function DashboardPage() {
                             </div>
                            
                         </div>
+                        <Separator className="my-6"/>
+                        <div className="text-right">
+                            <p className="text-muted-foreground">Ingresos Totales (Reparaciones + Ventas): <span className="font-semibold text-green-600">{currencySymbol}{(totalRepairIncome + totalSalesIncome).toFixed(2)}</span></p>
+                            <p className="text-muted-foreground">Egresos Totales (Garantías + Compromisos Pagados): <span className="font-semibold text-destructive">-{currencySymbol}{totalExpenses.toFixed(2)}</span></p>
+                            <p className="text-xl font-bold mt-2">Resultado Neto Final: <span className={netTotal >= 0 ? 'text-green-700' : 'text-destructive'}>{currencySymbol}{netTotal.toFixed(2)}</span></p>
+                        </div>
                     </DialogContent>
                  </Dialog>
             </CardContent>
@@ -485,6 +493,14 @@ export default function DashboardPage() {
             </CardContent>
             </Card>
         </div>
+        <ViewProductDialog
+            isOpen={isViewProductDialogOpen}
+            onOpenChange={setIsViewProductDialogOpen}
+            product={selectedProduct}
+            onUpdate={updateProduct}
+        />
         </div>
     );
 }
+
+    

@@ -4,6 +4,7 @@
 import React, { createContext, useState, useEffect, ReactNode, useContext } from 'react';
 import { initialTechnicians } from '@/lib/data';
 import { ProductsContext } from './products-context';
+import type { Product } from './products-context';
 
 export type PaymentCommitment = {
   id: string;
@@ -48,6 +49,7 @@ interface SettingsContextType {
   enableDiscount: boolean;
   setEnableDiscount: React.Dispatch<React.SetStateAction<boolean>>;
   getProductCategory: (productId: string) => string | undefined;
+  updateProduct: (product: Product) => void;
 }
 
 export const SettingsContext = createContext<SettingsContextType>({
@@ -71,6 +73,7 @@ export const SettingsContext = createContext<SettingsContextType>({
   enableDiscount: true,
   setEnableDiscount: () => {},
   getProductCategory: () => undefined,
+  updateProduct: () => {},
 });
 
 interface SettingsProviderProps {
@@ -87,7 +90,7 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
   const [enableTax, setEnableTax] = useState<boolean>(true);
   const [taxPercentage, setTaxPercentage] = useState<number>(7);
   const [enableDiscount, setEnableDiscount] = useState<boolean>(true);
-  const { products } = useContext(ProductsContext);
+  const { products, updateProduct } = useContext(ProductsContext);
 
 
   useEffect(() => {
@@ -184,9 +187,12 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
         enableTax, setEnableTax,
         taxPercentage, setTaxPercentage,
         enableDiscount, setEnableDiscount,
-        getProductCategory
+        getProductCategory,
+        updateProduct
     }}>
       {children}
     </SettingsContext.Provider>
   );
 };
+
+    
