@@ -20,6 +20,7 @@ import { ProductsContext, Product } from "@/context/products-context";
 import { Separator } from "@/components/ui/separator";
 import { PackagePlus, ShoppingCart, PlusCircle, Search, Trash2, List } from "lucide-react";
 import { BrowseStockDialog } from "./browse-stock-dialog";
+import { WorkflowContext } from "@/context/workflow-context";
 
 interface ManagePartsDialogProps {
   isOpen: boolean;
@@ -37,6 +38,7 @@ export function ManagePartsDialog({ isOpen, onOpenChange, processId }: ManagePar
   const { currencySymbol } = useContext(CurrencyContext);
   const { addCommitment, addSale } = useContext(SettingsContext);
   const { getProductById, deductStock } = useContext(ProductsContext);
+  const { addUsedPartsToProcess } = useContext(WorkflowContext);
 
   // For parts to buy
   const [partToBuyName, setPartToBuyName] = useState("");
@@ -122,25 +124,35 @@ export function ManagePartsDialog({ isOpen, onOpenChange, processId }: ManagePar
         onOpenChange(false);
         return;
     }
+    if (!processId) return;
 
     let success = true;
-    partsFromStock.forEach(part => {
+    const usedPartsForContext = [];
+
+    for (const part of partsFromStock) {
         const deducted = deductStock(part.product.id, part.quantity);
         if (deducted) {
-            addSale({
+            const sale: Sale = {
                 id: `sale-${Date.now()}-${part.product.id}`,
                 productId: part.product.id,
                 productName: part.product.name,
                 quantity: part.quantity,
                 total: part.product.price * part.quantity,
                 date: new Date().toISOString(),
+            };
+            addSale(sale);
+            usedPartsForContext.push({
+                productId: part.product.id,
+                productName: part.product.name,
+                quantity: part.quantity,
             });
         } else {
             success = false;
         }
-    });
+    }
 
     if (success) {
+        addUsedPartsToProcess(processId, usedPartsForContext);
         toast({ title: "Éxito", description: "El stock ha sido actualizado y la venta registrada." });
     } else {
         toast({ title: "Error", description: "No se pudo actualizar el stock para algunos productos.", variant: "destructive" });
@@ -238,4 +250,3 @@ export function ManagePartsDialog({ isOpen, onOpenChange, processId }: ManagePar
     </>
   );
 }
-

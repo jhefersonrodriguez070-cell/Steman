@@ -4,12 +4,19 @@
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import { RepairTicket } from '@/lib/data';
 
+export type UsedPart = {
+    productId: string;
+    productName: string;
+    quantity: number;
+};
+
 export type WorkflowProcess = {
   id: string;
   ticket: RepairTicket;
   currentStep: number;
   pauseReason?: "Falta de tiempo" | "Pendiente por repuesto";
   status: 'active' | 'completed' | 'rejected';
+  usedParts?: UsedPart[];
 };
 
 interface WorkflowContextType {
@@ -21,6 +28,7 @@ interface WorkflowContextType {
   resumeProcess: (processId: string) => void;
   advanceStep: (processId: string) => void;
   updateProcessStatus: (processId: string, status: 'completed' | 'rejected') => void;
+  addUsedPartsToProcess: (processId: string, parts: UsedPart[]) => void;
 }
 
 export const WorkflowContext = createContext<WorkflowContextType>({
@@ -32,6 +40,7 @@ export const WorkflowContext = createContext<WorkflowContextType>({
   resumeProcess: () => {},
   advanceStep: () => {},
   updateProcessStatus: () => {},
+  addUsedPartsToProcess: () => {},
 });
 
 interface WorkflowProviderProps {
@@ -69,6 +78,7 @@ export const WorkflowProvider = ({ children }: WorkflowProviderProps) => {
         ticket: ticket,
         currentStep: 0,
         status: 'active',
+        usedParts: [],
     }
     setActiveProcesses(prev => [...prev, newProcess]);
   };
@@ -116,10 +126,28 @@ export const WorkflowProvider = ({ children }: WorkflowProviderProps) => {
         return p;
     }));
   }
+  
+  const addUsedPartsToProcess = (processId: string, parts: UsedPart[]) => {
+    setActiveProcesses(prev => prev.map(p => {
+      if (p.id === processId) {
+        const updatedParts = [...(p.usedParts || [])];
+        parts.forEach(part => {
+            const existingPartIndex = updatedParts.findIndex(up => up.productId === part.productId);
+            if (existingPartIndex > -1) {
+                updatedParts[existingPartIndex].quantity += part.quantity;
+            } else {
+                updatedParts.push(part);
+            }
+        });
+        return { ...p, usedParts: updatedParts };
+      }
+      return p;
+    }));
+  }
 
 
   return (
-    <WorkflowContext.Provider value={{ activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess, advanceStep, updateProcessStatus }}>
+    <WorkflowContext.Provider value={{ activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess, advanceStep, updateProcessStatus, addUsedPartsToProcess }}>
       {children}
     </WorkflowContext.Provider>
   );

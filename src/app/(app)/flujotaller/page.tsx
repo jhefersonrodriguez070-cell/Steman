@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { PlusCircle, X, ChevronRight, CheckCircle, XCircle, ListTodo, Play, Pause, Timer, PackageSearch, Settings2 } from 'lucide-react';
+import { PlusCircle, X, ChevronRight, CheckCircle, XCircle, ListTodo, Play, Pause, Timer, PackageSearch, Settings2, Wrench } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { RepairsContext } from '@/context/repairs-context';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -102,15 +102,15 @@ export default function WorkflowPage() {
   }
 
   const handleAuthorization = (processId: string, accepted: boolean) => {
+    const ticket = getTicketById(processId);
+    if (!ticket) return;
+
     if (accepted) {
         advanceStep(processId);
+        updateTicket({...ticket, status: 'En reparación'});
     } else {
         updateProcessStatus(processId, 'rejected');
-        const ticket = getTicketById(processId);
-        if(ticket) {
-            const updatedTicket : RepairTicket = {...ticket, status: 'Cancelado'};
-            updateTicket(updatedTicket);
-        }
+        updateTicket({...ticket, status: 'Cancelado'});
     }
   }
 
@@ -273,6 +273,7 @@ export default function WorkflowPage() {
                     const isCompleted = stepIndex < process.currentStep;
                     const isActive = stepIndex === process.currentStep;
                     const isPending = stepIndex > process.currentStep;
+                    const hasUsedParts = process.usedParts && process.usedParts.length > 0;
 
                     return (
                         <div key={stepIndex} className={cn(
@@ -280,14 +281,22 @@ export default function WorkflowPage() {
                             isActive ? 'bg-primary/10 border-l-4 border-primary' : 'bg-muted/50',
                             (isPending || process.status !== 'active') && 'opacity-60'
                         )}>
-                            <p className={cn(
-                                "font-semibold text-sm",
-                                isCompleted && "text-muted-foreground line-through",
-                                isActive && "text-primary"
-                            )}>
-                               {isCompleted && <CheckCircle className='inline-block mr-2 h-4 w-4' />}
-                               {stepIndex + 1}. {step}
-                            </p>
+                            <div className='flex justify-between items-center'>
+                                <p className={cn(
+                                    "font-semibold text-sm",
+                                    isCompleted && "text-muted-foreground line-through",
+                                    isActive && "text-primary"
+                                )}>
+                                   {isCompleted && <CheckCircle className='inline-block mr-2 h-4 w-4' />}
+                                   {stepIndex + 1}. {step}
+                                </p>
+                                {stepIndex === 2 && hasUsedParts && (
+                                     <Badge variant="secondary" className="flex items-center gap-1">
+                                        <Wrench className="h-3 w-3" />
+                                        {process.usedParts?.reduce((acc, p) => acc + p.quantity, 0)}
+                                     </Badge>
+                                )}
+                            </div>
 
                             {isActive && process.status === 'active' && (
                                 <div className='mt-2 space-y-2'>
