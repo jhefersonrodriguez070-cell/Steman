@@ -12,10 +12,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { CurrencyContext } from "@/context/currency-context";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { Smartphone, Printer } from "lucide-react";
 import { WorkshopContext } from "@/context/workshop-context";
 import { Product } from "@/context/products-context";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type CartItem = {
     product: Product;
@@ -36,6 +38,9 @@ interface SaleInvoiceDialogProps {
 export function SaleInvoiceDialog({ isOpen, onOpenChange, cart, subtotal, tax, total, taxPercentage, enableTax }: SaleInvoiceDialogProps) {
     const { currencySymbol } = useContext(CurrencyContext);
     const { workshopInfo } = useContext(WorkshopContext);
+    const [clientName, setClientName] = useState("Cliente General");
+    const [clientId, setClientId] = useState("");
+
 
     if (cart.length === 0) return null;
 
@@ -46,7 +51,7 @@ export function SaleInvoiceDialog({ isOpen, onOpenChange, cart, subtotal, tax, t
     return (
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-3xl">
-          <DialogHeader className="sr-only">
+          <DialogHeader className="sr-only print:hidden">
              <DialogTitle>Factura de Venta</DialogTitle>
              <DialogDescription>
                 Detalles de la factura para la venta actual.
@@ -70,7 +75,16 @@ export function SaleInvoiceDialog({ isOpen, onOpenChange, cart, subtotal, tax, t
             <div className="grid grid-cols-2 gap-8 mb-8">
                 <div>
                     <h2 className="font-semibold text-gray-700 mb-2 border-b pb-1">DATOS DEL CLIENTE</h2>
-                    <p className="font-bold">Cliente General</p>
+                    <div className="space-y-2 print:hidden">
+                        <Label htmlFor="client-name">Nombre Cliente</Label>
+                        <Input id="client-name" value={clientName} onChange={e => setClientName(e.target.value)} />
+                        <Label htmlFor="client-id">Cédula/ID</Label>
+                        <Input id="client-id" value={clientId} onChange={e => setClientId(e.target.value)} />
+                    </div>
+                    <div className="hidden print:block">
+                        <p className="font-bold">{clientName || 'Cliente General'}</p>
+                        {clientId && <p>C.C/ID: {clientId}</p>}
+                    </div>
                 </div>
                  <div>
                     <h2 className="font-semibold text-gray-700 mb-2 border-b pb-1">DATOS DE LA EMPRESA</h2>
@@ -150,8 +164,11 @@ export function SaleInvoiceDialog({ isOpen, onOpenChange, cart, subtotal, tax, t
                         top: 0;
                         width: 100%;
                     }
-                    .non-printable {
+                    .non-printable, .print\\:hidden {
                         display: none;
+                    }
+                    .print\\:block {
+                        display: block;
                     }
                 }
             `}</style>
