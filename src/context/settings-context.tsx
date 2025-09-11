@@ -31,6 +31,8 @@ interface SettingsContextType {
   setTechnicians: React.Dispatch<React.SetStateAction<string[]>>;
   dailyGoal: number;
   setDailyGoal: React.Dispatch<React.SetStateAction<number>>;
+  workflowProcessLimit: number;
+  setWorkflowProcessLimit: React.Dispatch<React.SetStateAction<number>>;
   commitments: PaymentCommitment[];
   addCommitment: (commitment: PaymentCommitment) => void;
   removeCommitment: (id: string) => void;
@@ -45,6 +47,8 @@ export const SettingsContext = createContext<SettingsContextType>({
   setTechnicians: () => {},
   dailyGoal: 1000,
   setDailyGoal: () => {},
+  workflowProcessLimit: 3,
+  setWorkflowProcessLimit: () => {},
   commitments: [],
   addCommitment: () => {},
   removeCommitment: () => {},
@@ -61,6 +65,7 @@ interface SettingsProviderProps {
 export const SettingsProvider = ({ children }: SettingsProviderProps) => {
   const [technicians, setTechnicians] = useState<string[]>([]);
   const [dailyGoal, setDailyGoal] = useState<number>(1000);
+  const [workflowProcessLimit, setWorkflowProcessLimit] = useState<number>(3);
   const [commitments, setCommitments] = useState<PaymentCommitment[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
@@ -73,6 +78,9 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
       
       const savedDailyGoal = localStorage.getItem('dailyGoal');
       if (savedDailyGoal) setDailyGoal(JSON.parse(savedDailyGoal));
+
+      const savedWorkflowLimit = localStorage.getItem('workflowProcessLimit');
+      if (savedWorkflowLimit) setWorkflowProcessLimit(JSON.parse(savedWorkflowLimit));
 
       const savedCommitments = localStorage.getItem('commitments');
       if (savedCommitments) setCommitments(JSON.parse(savedCommitments));
@@ -87,6 +95,7 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
       console.error("Failed to parse settings from localStorage", error);
       setTechnicians(initialTechnicians);
       setDailyGoal(1000);
+      setWorkflowProcessLimit(3);
       setCommitments([]);
       setExpenses([]);
       setSales([]);
@@ -97,13 +106,14 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
     try {
       localStorage.setItem('technicians', JSON.stringify(technicians));
       localStorage.setItem('dailyGoal', JSON.stringify(dailyGoal));
+      localStorage.setItem('workflowProcessLimit', JSON.stringify(workflowProcessLimit));
       localStorage.setItem('commitments', JSON.stringify(commitments));
       localStorage.setItem('expenses', JSON.stringify(expenses));
       localStorage.setItem('sales', JSON.stringify(sales));
     } catch (error) {
       console.error("Failed to save settings to localStorage", error);
     }
-  }, [technicians, dailyGoal, commitments, expenses, sales]);
+  }, [technicians, dailyGoal, workflowProcessLimit, commitments, expenses, sales]);
 
   const addCommitment = (commitment: PaymentCommitment) => {
     setCommitments(prev => [...prev, commitment]);
@@ -125,6 +135,7 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
     <SettingsContext.Provider value={{ 
         technicians, setTechnicians, 
         dailyGoal, setDailyGoal,
+        workflowProcessLimit, setWorkflowProcessLimit,
         commitments, addCommitment, removeCommitment,
         expenses, addExpense,
         sales, addSale

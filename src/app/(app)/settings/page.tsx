@@ -1,10 +1,11 @@
+
 "use client"
 
 import { useState, useContext, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Upload, Palette, Coins, Save, UserPlus, Trash2, Edit, Check, Settings as SettingsIcon } from "lucide-react"
+import { Upload, Palette, Coins, Save, UserPlus, Trash2, Edit, Check, Settings as SettingsIcon, Workflow } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CurrencyContext, currencies } from "@/context/currency-context"
 import { useToast } from "@/hooks/use-toast"
@@ -76,7 +77,7 @@ const colorThemes = [
 export default function SettingsPage() {
   const { currency, setCurrency } = useContext(CurrencyContext);
   const { workshopInfo, setWorkshopInfo, isEditing, setIsEditing } = useContext(WorkshopContext);
-  const { technicians, setTechnicians, dailyGoal, setDailyGoal } = useContext(SettingsContext);
+  const { technicians, setTechnicians, dailyGoal, setDailyGoal, workflowProcessLimit, setWorkflowProcessLimit } = useContext(SettingsContext);
   const { toast } = useToast();
   const [newTechnician, setNewTechnician] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -274,44 +275,68 @@ export default function SettingsPage() {
         </Card>
       </div>
 
-      <Separator />
+       <Separator />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Gestión de Técnicos</CardTitle>
-          <CardDescription>Añade o elimina técnicos de la lista disponible para las órdenes de reparación.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Input 
-              placeholder="Nombre del nuevo técnico" 
-              value={newTechnician}
-              onChange={(e) => setNewTechnician(e.target.value)}
-            />
-            <Button onClick={handleAddTechnician}>
-              <UserPlus className="mr-2 h-4 w-4" />
-              Añadir
-            </Button>
-          </div>
-          <div className="space-y-2 rounded-md border p-4">
-            <h4 className="font-medium text-sm">Técnicos Actuales</h4>
-            {technicians.length > 0 ? (
-              <ul className="space-y-2">
-                {technicians.map(tech => (
-                  <li key={tech} className="flex items-center justify-between">
-                    <span>{tech}</span>
-                    <Button variant="ghost" size="icon" onClick={() => handleRemoveTechnician(tech)}>
-                      <Trash2 className="h-4 w-4 text-destructive" />
+       <div className="grid md:grid-cols-2 gap-8">
+            <Card>
+                <CardHeader>
+                <CardTitle>Ajustes de Flujo</CardTitle>
+                <CardDescription>
+                    Parámetros para la pantalla de flujo de trabajo del taller.
+                </CardDescription>
+                </CardHeader>
+                <CardContent className="flex items-center gap-4">
+                <Workflow className="h-8 w-8 text-muted-foreground" />
+                <div className="space-y-2 flex-1">
+                    <Label htmlFor="workflowLimit">Límite de procesos activos</Label>
+                    <Input 
+                        id="workflowLimit"
+                        type="number"
+                        min="1"
+                        value={workflowProcessLimit}
+                        onChange={(e) => setWorkflowProcessLimit(parseInt(e.target.value) || 1)}
+                        className="w-32"
+                    />
+                </div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                <CardTitle>Gestión de Técnicos</CardTitle>
+                <CardDescription>Añade o elimina técnicos de la lista disponible.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                <div className="flex items-center gap-2">
+                    <Input 
+                    placeholder="Nombre del nuevo técnico" 
+                    value={newTechnician}
+                    onChange={(e) => setNewTechnician(e.target.value)}
+                    />
+                    <Button onClick={handleAddTechnician}>
+                    <UserPlus className="mr-2 h-4 w-4" />
+                    Añadir
                     </Button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">No hay técnicos añadidos.</p>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+                </div>
+                <div className="space-y-2 rounded-md border p-4 h-32 overflow-y-auto">
+                    <h4 className="font-medium text-sm">Técnicos Actuales</h4>
+                    {technicians.length > 0 ? (
+                    <ul className="space-y-2">
+                        {technicians.map(tech => (
+                        <li key={tech} className="flex items-center justify-between">
+                            <span>{tech}</span>
+                            <Button variant="ghost" size="icon" onClick={() => handleRemoveTechnician(tech)}>
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                        </li>
+                        ))}
+                    </ul>
+                    ) : (
+                    <p className="text-sm text-muted-foreground">No hay técnicos añadidos.</p>
+                    )}
+                </div>
+                </CardContent>
+            </Card>
+       </div>
 
       <Separator />
 

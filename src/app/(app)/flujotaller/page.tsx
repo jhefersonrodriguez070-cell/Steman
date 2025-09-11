@@ -27,6 +27,7 @@ import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { RepairTicket } from '@/lib/data';
 import { ManagePartsDialog } from './_components/manage-parts-dialog';
+import { SettingsContext } from '@/context/settings-context';
 
 const processSteps = [
   "Verificación de Accesorios",
@@ -42,6 +43,7 @@ const processSteps = [
 export default function WorkflowPage() {
   const { activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess, advanceStep, updateProcessStatus } = useContext(WorkflowContext);
   const { getTicketById, updateTicket } = useContext(RepairsContext);
+  const { workflowProcessLimit } = useContext(SettingsContext);
   const [newOrderId, setNewOrderId] = useState('');
   const [isNewProcessDialogOpen, setIsNewProcessDialogOpen] = useState(false);
   const [isPausedListOpen, setIsPausedListOpen] = useState(false);
@@ -54,8 +56,8 @@ export default function WorkflowPage() {
   const { toast } = useToast();
 
   const handleAddProcess = () => {
-    if (activeProcesses.length >= 3) {
-      toast({ title: "Límite Alcanzado", description: "No puedes tener más de 3 procesos activos.", variant: "destructive"});
+    if (activeProcesses.length >= workflowProcessLimit) {
+      toast({ title: "Límite Alcanzado", description: `No puedes tener más de ${workflowProcessLimit} procesos activos.`, variant: "destructive"});
       return;
     }
     if (!newOrderId.trim()) {
@@ -85,8 +87,8 @@ export default function WorkflowPage() {
   }
 
   const handleResumeProcess = (processId: string) => {
-    if (activeProcesses.length >= 3) {
-      toast({ title: "Límite Alcanzado", description: "No puedes tener más de 3 procesos activos para reanudar.", variant: "destructive"});
+    if (activeProcesses.length >= workflowProcessLimit) {
+      toast({ title: "Límite Alcanzado", description: `No puedes tener más de ${workflowProcessLimit} procesos activos para reanudar.`, variant: "destructive"});
       return;
     }
     resumeProcess(processId);
@@ -134,7 +136,7 @@ export default function WorkflowPage() {
         <div>
           <h1 className="font-headline text-3xl font-bold">Flujo de Trabajo del Taller</h1>
           <p className="text-muted-foreground">
-            Visualiza y gestiona el progreso de cada reparación. (Máx: 3 activos)
+            Visualiza y gestiona el progreso de cada reparación. (Máx: {workflowProcessLimit} activos)
           </p>
         </div>
         <div className='flex items-center gap-2'>
