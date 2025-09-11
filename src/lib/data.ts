@@ -1,4 +1,5 @@
 
+
 export type Product = {
   id: string;
   name: string;
@@ -126,7 +127,6 @@ export const deviceLocations = [
     'CAJA DE DESARME 015',
     'CAJA DE DESARME 016',
     'CAJA DE DESARME 017',
-    'ENTREGADO'
 ];
 
 export const finishedDeviceLocations = [
