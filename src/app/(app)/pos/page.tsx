@@ -20,6 +20,7 @@ import { Search, PlusCircle, MinusCircle, X, Percent, Receipt } from "lucide-rea
 import { CurrencyContext } from "@/context/currency-context";
 import { SettingsContext } from "@/context/settings-context";
 import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
 
 type CartItem = {
   product: Product;
@@ -30,7 +31,7 @@ export default function PosPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const { currencySymbol } = useContext(CurrencyContext);
   const { products, deductStock } = useContext(ProductsContext);
-  const { addSale } = useContext(SettingsContext);
+  const { addSale, enableTax, taxPercentage, enableDiscount } = useContext(SettingsContext);
   const { toast } = useToast();
 
   const addToCart = (product: Product) => {
@@ -82,7 +83,7 @@ export default function PosPage() {
     (acc, item) => acc + item.product.price * item.quantity,
     0
   );
-  const tax = subtotal * 0.07; // Example 7% tax
+  const tax = enableTax ? subtotal * (taxPercentage / 100) : 0;
   const total = subtotal + tax;
 
   const handleFinalizeSale = () => {
@@ -128,18 +129,21 @@ export default function PosPage() {
             <ScrollArea className="flex-1 rounded-md border">
             <div className="grid grid-cols-2 gap-4 p-4 md:grid-cols-3 lg:grid-cols-4">
                 {products.map((product) => (
-                <Card key={product.id} className="cursor-pointer transition-all hover:shadow-md" onClick={() => addToCart(product)}>
-                    <Image
-                    src={product.imageUrl}
-                    alt={product.name}
-                    width={150}
-                    height={100}
-                    data-ai-hint={product.aiHint}
-                    className="h-24 w-full rounded-t-lg object-cover"
-                    />
-                    <div className="p-2">
-                    <p className="text-xs font-medium truncate">{product.name}</p>
-                    <p className="text-sm font-semibold text-primary">{currencySymbol}{product.price.toFixed(2)}</p>
+                <Card key={product.id} className="cursor-pointer transition-all hover:shadow-md flex flex-col" onClick={() => addToCart(product)}>
+                    <div className="relative">
+                        <Image
+                        src={product.imageUrl}
+                        alt={product.name}
+                        width={150}
+                        height={100}
+                        data-ai-hint={product.aiHint}
+                        className="h-24 w-full rounded-t-lg object-cover"
+                        />
+                        <Badge variant={product.stock > 0 ? 'secondary' : 'destructive'} className="absolute top-1 right-1">Stock: {product.stock}</Badge>
+                    </div>
+                    <div className="p-2 flex-1 flex flex-col justify-between">
+                        <p className="text-xs font-medium truncate">{product.name}</p>
+                        <p className="text-sm font-semibold text-primary">{currencySymbol}{product.price.toFixed(2)}</p>
                     </div>
                 </Card>
                 ))}
@@ -199,23 +203,27 @@ export default function PosPage() {
             </ScrollArea>
             </CardContent>
             <CardFooter className="flex-col gap-4 p-6">
-                <div className="flex w-full items-center gap-2">
-                    <Input placeholder="Código de descuento" className="flex-1" />
-                    <Button variant="outline">
-                        <Percent className="mr-2 h-4 w-4" />
-                        Aplicar
-                    </Button>
-                </div>
+                {enableDiscount && (
+                    <div className="flex w-full items-center gap-2">
+                        <Input placeholder="Código de descuento" className="flex-1" />
+                        <Button variant="outline">
+                            <Percent className="mr-2 h-4 w-4" />
+                            Aplicar
+                        </Button>
+                    </div>
+                )}
                 <Separator />
                 <div className="w-full space-y-2 text-sm">
                     <div className="flex justify-between">
                         <span>Subtotal</span>
                         <span>{currencySymbol}{subtotal.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between">
-                        <span>Impuestos (7%)</span>
-                        <span>{currencySymbol}{tax.toFixed(2)}</span>
-                    </div>
+                    {enableTax && (
+                        <div className="flex justify-between">
+                            <span>Impuestos ({taxPercentage}%)</span>
+                            <span>{currencySymbol}{tax.toFixed(2)}</span>
+                        </div>
+                    )}
                     <div className="flex justify-between font-bold text-lg">
                         <span>Total</span>
                         <span>{currencySymbol}{total.toFixed(2)}</span>
@@ -231,5 +239,3 @@ export default function PosPage() {
     </div>
   );
 }
-
-    

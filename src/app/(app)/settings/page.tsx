@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 import { SettingsContext } from "@/context/settings-context"
+import { Switch } from "@/components/ui/switch"
 
 const colorThemes = [
     { 
@@ -77,7 +78,14 @@ const colorThemes = [
 export default function SettingsPage() {
   const { currency, setCurrency } = useContext(CurrencyContext);
   const { workshopInfo, setWorkshopInfo, isEditing, setIsEditing } = useContext(WorkshopContext);
-  const { technicians, setTechnicians, dailyGoal, setDailyGoal, workflowProcessLimit, setWorkflowProcessLimit } = useContext(SettingsContext);
+  const { 
+    technicians, setTechnicians, 
+    dailyGoal, setDailyGoal, 
+    workflowProcessLimit, setWorkflowProcessLimit,
+    enableTax, setEnableTax,
+    taxPercentage, setTaxPercentage,
+    enableDiscount, setEnableDiscount,
+  } = useContext(SettingsContext);
   const { toast } = useToast();
   const [newTechnician, setNewTechnician] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -280,24 +288,59 @@ export default function SettingsPage() {
        <div className="grid md:grid-cols-2 gap-8">
             <Card>
                 <CardHeader>
-                <CardTitle>Ajustes de Flujo</CardTitle>
+                <CardTitle>Ajustes de Flujo y Venta</CardTitle>
                 <CardDescription>
-                    Parámetros para la pantalla de flujo de trabajo del taller.
+                    Parámetros para el flujo de trabajo y el punto de venta.
                 </CardDescription>
                 </CardHeader>
-                <CardContent className="flex items-center gap-4">
-                <Workflow className="h-8 w-8 text-muted-foreground" />
-                <div className="space-y-2 flex-1">
-                    <Label htmlFor="workflowLimit">Límite de procesos activos</Label>
-                    <Input 
-                        id="workflowLimit"
-                        type="number"
-                        min="1"
-                        value={workflowProcessLimit}
-                        onChange={(e) => setWorkflowProcessLimit(parseInt(e.target.value) || 1)}
-                        className="w-32"
-                    />
-                </div>
+                <CardContent className="space-y-6">
+                    <div className="flex items-start gap-4">
+                        <Workflow className="h-8 w-8 text-muted-foreground mt-2" />
+                        <div className="space-y-2 flex-1">
+                            <Label htmlFor="workflowLimit">Límite de procesos activos</Label>
+                            <Input 
+                                id="workflowLimit"
+                                type="number"
+                                min="1"
+                                value={workflowProcessLimit}
+                                onChange={(e) => setWorkflowProcessLimit(parseInt(e.target.value) || 1)}
+                                className="w-32"
+                            />
+                        </div>
+                    </div>
+                    <Separator />
+                    <div className="space-y-4">
+                        <div className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                            <div className="space-y-0.5">
+                                <Label>Habilitar campo de descuento en POS</Label>
+                            </div>
+                            <Switch
+                                checked={enableDiscount}
+                                onCheckedChange={setEnableDiscount}
+                            />
+                        </div>
+                         <div className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                            <div className="space-y-0.5">
+                                <Label>Habilitar impuestos en POS</Label>
+                            </div>
+                            <Switch
+                                checked={enableTax}
+                                onCheckedChange={setEnableTax}
+                            />
+                        </div>
+                        {enableTax && (
+                            <div className="space-y-2 pl-4">
+                                <Label htmlFor="taxPercentage">Porcentaje de Impuesto (%)</Label>
+                                <Input 
+                                    id="taxPercentage"
+                                    type="number"
+                                    value={taxPercentage}
+                                    onChange={(e) => setTaxPercentage(parseFloat(e.target.value) || 0)}
+                                    className="w-32"
+                                />
+                            </div>
+                        )}
+                    </div>
                 </CardContent>
             </Card>
             <Card>

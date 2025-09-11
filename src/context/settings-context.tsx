@@ -40,6 +40,12 @@ interface SettingsContextType {
   addExpense: (expense: Expense) => void;
   sales: Sale[];
   addSale: (sale: Sale) => void;
+  enableTax: boolean;
+  setEnableTax: React.Dispatch<React.SetStateAction<boolean>>;
+  taxPercentage: number;
+  setTaxPercentage: React.Dispatch<React.SetStateAction<number>>;
+  enableDiscount: boolean;
+  setEnableDiscount: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const SettingsContext = createContext<SettingsContextType>({
@@ -56,6 +62,12 @@ export const SettingsContext = createContext<SettingsContextType>({
   addExpense: () => {},
   sales: [],
   addSale: () => {},
+  enableTax: true,
+  setEnableTax: () => {},
+  taxPercentage: 7,
+  setTaxPercentage: () => {},
+  enableDiscount: true,
+  setEnableDiscount: () => {},
 });
 
 interface SettingsProviderProps {
@@ -69,6 +81,10 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
   const [commitments, setCommitments] = useState<PaymentCommitment[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
+  const [enableTax, setEnableTax] = useState<boolean>(true);
+  const [taxPercentage, setTaxPercentage] = useState<number>(7);
+  const [enableDiscount, setEnableDiscount] = useState<boolean>(true);
+
 
   useEffect(() => {
     try {
@@ -90,6 +106,16 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
 
       const savedSales = localStorage.getItem('sales');
       if (savedSales) setSales(JSON.parse(savedSales));
+      
+      const savedEnableTax = localStorage.getItem('enableTax');
+      if (savedEnableTax) setEnableTax(JSON.parse(savedEnableTax));
+      
+      const savedTaxPercentage = localStorage.getItem('taxPercentage');
+      if (savedTaxPercentage) setTaxPercentage(JSON.parse(savedTaxPercentage));
+
+      const savedEnableDiscount = localStorage.getItem('enableDiscount');
+      if (savedEnableDiscount) setEnableDiscount(JSON.parse(savedEnableDiscount));
+
 
     } catch (error) {
       console.error("Failed to parse settings from localStorage", error);
@@ -99,6 +125,9 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
       setCommitments([]);
       setExpenses([]);
       setSales([]);
+      setEnableTax(true);
+      setTaxPercentage(7);
+      setEnableDiscount(true);
     }
   }, []);
 
@@ -110,10 +139,13 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
       localStorage.setItem('commitments', JSON.stringify(commitments));
       localStorage.setItem('expenses', JSON.stringify(expenses));
       localStorage.setItem('sales', JSON.stringify(sales));
+      localStorage.setItem('enableTax', JSON.stringify(enableTax));
+      localStorage.setItem('taxPercentage', JSON.stringify(taxPercentage));
+      localStorage.setItem('enableDiscount', JSON.stringify(enableDiscount));
     } catch (error) {
       console.error("Failed to save settings to localStorage", error);
     }
-  }, [technicians, dailyGoal, workflowProcessLimit, commitments, expenses, sales]);
+  }, [technicians, dailyGoal, workflowProcessLimit, commitments, expenses, sales, enableTax, taxPercentage, enableDiscount]);
 
   const addCommitment = (commitment: PaymentCommitment) => {
     setCommitments(prev => [...prev, commitment]);
@@ -138,7 +170,10 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
         workflowProcessLimit, setWorkflowProcessLimit,
         commitments, addCommitment, removeCommitment,
         expenses, addExpense,
-        sales, addSale
+        sales, addSale,
+        enableTax, setEnableTax,
+        taxPercentage, setTaxPercentage,
+        enableDiscount, setEnableDiscount
     }}>
       {children}
     </SettingsContext.Provider>
