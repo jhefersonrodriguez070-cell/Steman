@@ -18,7 +18,8 @@ import { CurrencyContext } from "@/context/currency-context";
 import { SettingsContext, PaymentCommitment, Sale } from "@/context/settings-context";
 import { ProductsContext, Product } from "@/context/products-context";
 import { Separator } from "@/components/ui/separator";
-import { PackagePlus, ShoppingCart, PlusCircle, Search, Trash2 } from "lucide-react";
+import { PackagePlus, ShoppingCart, PlusCircle, Search, Trash2, List } from "lucide-react";
+import { BrowseStockDialog } from "./browse-stock-dialog";
 
 interface ManagePartsDialogProps {
   isOpen: boolean;
@@ -46,6 +47,7 @@ export function ManagePartsDialog({ isOpen, onOpenChange, processId }: ManagePar
   const [foundProduct, setFoundProduct] = useState<Product | null>(null);
   const [stockQuantity, setStockQuantity] = useState(1);
   const [partsFromStock, setPartsFromStock] = useState<StockPart[]>([]);
+  const [isBrowseStockOpen, setIsBrowseStockOpen] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
@@ -57,6 +59,12 @@ export function ManagePartsDialog({ isOpen, onOpenChange, processId }: ManagePar
         setPartsFromStock([]);
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    if (partIdSearch) {
+      handleSearchProduct();
+    }
+  }, [partIdSearch]);
 
   const handleAddCommitment = () => {
     const cost = parseFloat(partToBuyCost);
@@ -141,10 +149,16 @@ export function ManagePartsDialog({ isOpen, onOpenChange, processId }: ManagePar
     onOpenChange(false);
   }
 
+  const handleProductSelect = (productId: string) => {
+    setPartIdSearch(productId);
+    setIsBrowseStockOpen(false);
+  }
+
 
   if (!processId) return null;
 
   return (
+    <>
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
@@ -176,6 +190,7 @@ export function ManagePartsDialog({ isOpen, onOpenChange, processId }: ManagePar
                  <div className="flex items-center gap-2">
                      <Input value={partIdSearch} onChange={e => setPartIdSearch(e.target.value)} placeholder="Buscar por ID de producto..." />
                      <Button size="icon" onClick={handleSearchProduct}><Search className="h-4 w-4"/></Button>
+                     <Button size="icon" variant="outline" onClick={() => setIsBrowseStockOpen(true)}><List className="h-4 w-4"/></Button>
                  </div>
                  {foundProduct && (
                      <div className="p-3 bg-muted/50 rounded-md space-y-3">
@@ -215,5 +230,12 @@ export function ManagePartsDialog({ isOpen, onOpenChange, processId }: ManagePar
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    <BrowseStockDialog 
+        isOpen={isBrowseStockOpen}
+        onOpenChange={setIsBrowseStockOpen}
+        onProductSelect={handleProductSelect}
+    />
+    </>
   );
 }
+
