@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { RepairTicket } from "@/lib/data";
-import { Search, PlusCircle, MoreHorizontal, Trash2, ShieldCheck, ShieldAlert, Copy, Truck, Video } from "lucide-react";
+import { Search, PlusCircle, MoreHorizontal, Trash2, ShieldCheck, ShieldAlert, Copy, Truck } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -314,12 +314,6 @@ export default function RepairsPage() {
                             <Truck className="mr-2 h-4 w-4" />
                             Registrar Recogida
                         </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                            <Link href={`/recording?orderId=${ticket.id}`}>
-                                <Video className="mr-2 h-4 w-4" />
-                                Grabar Proceso
-                            </Link>
-                        </DropdownMenuItem>
                         {ticket.paymentStatus === 'GARANTIA' && (
                             <DropdownMenuItem onClick={() => handleManageWarranty(ticket)} className="text-amber-600 focus:text-amber-700">
                                 <ShieldAlert className="mr-2 h-4 w-4" />
@@ -343,3 +337,5 @@ export default function RepairsPage() {
     </div>
   );
 }
+
+    

@@ -1,13 +1,13 @@
 
 "use client";
 
-import { useState, useContext } from 'react';
+import { useState, useContext, useRef, useEffect, useCallback } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { PlusCircle, X, ChevronRight, CheckCircle, XCircle, ListTodo, Play, Pause, Timer, PackageSearch, Settings2, Wrench } from 'lucide-react';
+import { PlusCircle, X, ChevronRight, CheckCircle, XCircle, ListTodo, Play, Pause, Timer, PackageSearch, Settings2, Wrench, Video, Mic, MicOff, VideoOff, StopCircle, Download, Camera } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { RepairsContext } from '@/context/repairs-context';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -29,6 +29,7 @@ import { RepairTicket, finishedDeviceLocations } from '@/lib/data';
 import { ManagePartsDialog } from './_components/manage-parts-dialog';
 import { SettingsContext } from '@/context/settings-context';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { RecordingContext } from '@/context/recording-context';
 
 const processSteps = [
   "Verificación de Accesorios",
@@ -45,16 +46,32 @@ export default function WorkflowPage() {
   const { activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess, advanceStep, updateProcessStatus, updateProcessLocation } = useContext(WorkflowContext);
   const { getTicketById, updateTicket } = useContext(RepairsContext);
   const { workflowProcessLimit } = useContext(SettingsContext);
+  const { addRecording } = useContext(RecordingContext);
+
   const [newOrderId, setNewOrderId] = useState('');
   const [isNewProcessDialogOpen, setIsNewProcessDialogOpen] = useState(false);
   const [isPausedListOpen, setIsPausedListOpen] = useState(false);
   const [processToPause, setProcessToPause] = useState<string | null>(null);
   const [pauseReason, setPauseReason] = useState<"Falta de tiempo" | "Pendiente por repuesto">("Falta de tiempo");
-  const [selectedProcessId, setSelectedProcessId] = useState<string | null>(null);
+  const [selectedProcess, setSelectedProcess] = useState<WorkflowProcess | null>(null);
   const [isManagePartsOpen, setIsManagePartsOpen] = useState(false);
   const [processForParts, setProcessForParts] = useState<string | null>(null);
   const [finalizingProcess, setFinalizingProcess] = useState<{ process: WorkflowProcess; repaired: boolean } | null>(null);
   const [finalLocation, setFinalLocation] = useState('');
+
+  // Recording state
+  const [isRecording, setIsRecording] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [isMuted, setIsMuted] = useState(true);
+  const [recordedVideoUrl, setRecordedVideoUrl] = useState<string | null>(null);
+  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
+  const [selectedCamera, setSelectedCamera] = useState<string>('');
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
 
   const { toast } = useToast();
 
@@ -84,7 +101,7 @@ export default function WorkflowPage() {
   const handlePauseProcess = () => {
     if(processToPause && pauseReason) {
       pauseProcess(processToPause, pauseReason);
-      if(selectedProcessId === processToPause) setSelectedProcessId(null);
+      if(selectedProcess?.id === processToPause) setSelectedProcess(null);
       setProcessToPause(null);
     }
   }
@@ -142,19 +159,140 @@ export default function WorkflowPage() {
     setFinalLocation('');
   }
 
-
   const handleOpenPartsManager = (processId: string) => {
     setProcessForParts(processId);
     setIsManagePartsOpen(true);
   }
 
+  const handleSelectProcess = (process: WorkflowProcess) => {
+    if (isRecording) {
+      toast({ title: 'Grabación en curso', description: 'Por favor, detén la grabación actual antes de seleccionar otro proceso.', variant: 'destructive'});
+      return;
+    }
+    setSelectedProcess(process);
+  }
+
+
+  // --- Recording Logic ---
+  const getCameras = useCallback(async () => {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices.filter(device => device.kind === 'videoinput');
+      setCameras(videoDevices);
+      if (videoDevices.length > 0 && !selectedCamera) {
+        setSelectedCamera(videoDevices[0].deviceId);
+      }
+    } catch (error) {
+      console.error('Error enumerating devices:', error);
+    }
+  }, [selectedCamera]);
+
+  const setupStream = useCallback(async () => {
+    if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+    }
+
+    try {
+      const constraints: MediaStreamConstraints = {
+        audio: true,
+        video: selectedCamera ? { deviceId: { exact: selectedCamera } } : true,
+      };
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      streamRef.current = stream;
+      setHasCameraPermission(true);
+      
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+      
+      await getCameras();
+
+    } catch (error) {
+      console.error('Error accessing camera:', error);
+      setHasCameraPermission(false);
+      if(selectedProcess) {
+        toast({
+          variant: 'destructive',
+          title: 'Acceso a Cámara Denegado',
+          description: 'Por favor, activa los permisos de cámara en tu navegador.',
+        });
+      }
+    }
+  }, [selectedCamera, toast, getCameras, selectedProcess]);
+
+  useEffect(() => {
+    if (selectedProcess) {
+        setupStream();
+    }
+    
+    return () => {
+        if (streamRef.current) {
+            streamRef.current.getTracks().forEach(track => track.stop());
+        }
+    }
+  }, [setupStream, selectedProcess]);
+
+  const startRecording = () => {
+    if (streamRef.current && selectedProcess) {
+      setRecordedVideoUrl(null);
+      recordedChunksRef.current = [];
+      
+      mediaRecorderRef.current = new MediaRecorder(streamRef.current);
+
+      mediaRecorderRef.current.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          recordedChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorderRef.current.onstop = () => {
+        const blob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        setRecordedVideoUrl(url);
+        addRecording({ orderId: selectedProcess.id, videoUrl: url });
+      };
+
+      mediaRecorderRef.current.start();
+      setIsRecording(true);
+      setIsPaused(false);
+      toast({ title: 'Grabación Iniciada' });
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+      setIsPaused(false);
+      toast({ title: 'Grabación Detenida', description: 'El video está listo para ver o descargar.'});
+    }
+  };
+
+  const togglePauseResume = () => {
+    if (mediaRecorderRef.current) {
+      if (isPaused) {
+        mediaRecorderRef.current.resume();
+        toast({ title: 'Grabación Reanudada' });
+      } else {
+        mediaRecorderRef.current.pause();
+        toast({ title: 'Grabación Pausada' });
+      }
+      setIsPaused(!isPaused);
+    }
+  };
+
+  const handleCameraChange = (deviceId: string) => {
+    setSelectedCamera(deviceId);
+  }
+
+
   return (
-    <div className="flex flex-col gap-8 h-[calc(100vh-8rem)]">
+    <div className="flex flex-col gap-4 h-[calc(100vh-8rem)]">
       <div className="flex-shrink-0 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="font-headline text-3xl font-bold">Flujo de Trabajo del Taller</h1>
           <p className="text-muted-foreground">
-            Visualiza y gestiona el progreso de cada reparación. (Máx: {workflowProcessLimit} activos)
+            Visualiza, gestiona y graba el progreso de cada reparación. (Máx: {workflowProcessLimit} activos)
           </p>
         </div>
         <div className='flex items-center gap-2'>
@@ -258,156 +396,251 @@ export default function WorkflowPage() {
             processId={processForParts}
         />
 
-      <ScrollArea className="flex-1 w-full whitespace-nowrap">
-        <div className="flex gap-6 pb-4">
-          {activeProcesses.map((process, index) => (
-            <Card 
-              key={process.id} 
-              className={cn(
-                "w-[420px] shrink-0 inline-block whitespace-normal transition-opacity duration-300",
-                selectedProcessId && selectedProcessId !== process.id && 'opacity-40'
-              )}
-              onClick={() => setSelectedProcessId(process.id)}
-            >
-              <CardHeader>
-                <div className="flex justify-between items-start">
-                    <div>
-                        <CardTitle className="text-base">Orden #{process.ticket.id}</CardTitle>
-                        <p className="text-sm text-muted-foreground">{process.ticket.device}</p>
-                        <p className="text-sm font-medium">{process.ticket.customer}</p>
-                    </div>
-                    <div className='flex'>
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); setProcessToPause(process.id);}}>
-                            <Pause className="h-4 w-4"/>
-                        </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); removeProcess(process.id)}}>
-                            <X className="h-4 w-4"/>
-                        </Button>
-                    </div>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {processSteps.map((step, stepIndex) => {
-                    const isCompleted = stepIndex < process.currentStep;
-                    const isActive = stepIndex === process.currentStep;
-                    const isPending = stepIndex > process.currentStep;
-                    const hasUsedParts = process.usedParts && process.usedParts.length > 0;
-
-                    return (
-                        <div key={stepIndex} className={cn(
-                            "p-3 rounded-md transition-all duration-300",
-                            isActive ? 'bg-primary/10 border-l-4 border-primary' : 'bg-muted/50',
-                            (isPending || process.status !== 'active') && 'opacity-60'
-                        )}>
-                            <div className='flex justify-between items-center'>
-                                <p className={cn(
-                                    "font-semibold text-sm",
-                                    isCompleted && "text-muted-foreground line-through",
-                                    isActive && "text-primary"
-                                )}>
-                                   {isCompleted && <CheckCircle className='inline-block mr-2 h-4 w-4' />}
-                                   {stepIndex + 1}. {step}
-                                </p>
-                                {stepIndex === 2 && hasUsedParts && (
-                                     <Badge variant="secondary" className="flex items-center gap-1">
-                                        <Wrench className="h-3 w-3" />
-                                        {process.usedParts?.reduce((acc, p) => acc + p.quantity, 0)}
-                                     </Badge>
-                                )}
+        <div className='grid lg:grid-cols-2 gap-8 flex-1'>
+            {/* Workflow Processes */}
+            <div className='flex flex-col gap-4'>
+                <h2 className='text-xl font-bold'>Procesos Activos</h2>
+                <ScrollArea className="flex-1 w-full whitespace-nowrap">
+                <div className="flex gap-6 pb-4">
+                {activeProcesses.map((process, index) => (
+                    <Card 
+                    key={process.id} 
+                    className={cn(
+                        "w-[420px] shrink-0 inline-block whitespace-normal transition-all duration-300 cursor-pointer",
+                        selectedProcess && selectedProcess.id !== process.id && 'opacity-40',
+                        selectedProcess && selectedProcess.id === process.id && 'ring-2 ring-primary'
+                    )}
+                    onClick={() => handleSelectProcess(process)}
+                    >
+                    <CardHeader>
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <CardTitle className="text-base">Orden #{process.ticket.id}</CardTitle>
+                                <p className="text-sm text-muted-foreground">{process.ticket.device}</p>
+                                <p className="text-sm font-medium">{process.ticket.customer}</p>
                             </div>
+                            <div className='flex'>
+                                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); setProcessToPause(process.id);}}>
+                                    <Pause className="h-4 w-4"/>
+                                </Button>
+                                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); removeProcess(process.id)}}>
+                                    <X className="h-4 w-4"/>
+                                </Button>
+                            </div>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                        {processSteps.map((step, stepIndex) => {
+                            const isCompleted = stepIndex < process.currentStep;
+                            const isActive = stepIndex === process.currentStep;
+                            const isPending = stepIndex > process.currentStep;
+                            const hasUsedParts = process.usedParts && process.usedParts.length > 0;
 
-                            {isActive && process.status === 'active' && (
-                                <div className='mt-2 space-y-2'>
-                                {stepIndex === 2 && ( // Coste de Reparacion
-                                    <div className="flex gap-2 items-center">
-                                         <Button size="sm" onClick={() => handleCompleteStep(process.id, process.currentStep)}>
-                                            Completar Paso <ChevronRight className="ml-2 h-4 w-4" />
-                                         </Button>
-                                         <Button size="icon" variant="outline" onClick={() => handleOpenPartsManager(process.id)}>
-                                             <Settings2 className="h-4 w-4" />
-                                         </Button>
+                            return (
+                                <div key={stepIndex} className={cn(
+                                    "p-3 rounded-md transition-all duration-300",
+                                    isActive ? 'bg-primary/10 border-l-4 border-primary' : 'bg-muted/50',
+                                    (isPending || process.status !== 'active') && 'opacity-60'
+                                )}>
+                                    <div className='flex justify-between items-center'>
+                                        <p className={cn(
+                                            "font-semibold text-sm",
+                                            isCompleted && "text-muted-foreground line-through",
+                                            isActive && "text-primary"
+                                        )}>
+                                        {isCompleted && <CheckCircle className='inline-block mr-2 h-4 w-4' />}
+                                        {stepIndex + 1}. {step}
+                                        </p>
+                                        {stepIndex === 2 && hasUsedParts && (
+                                            <Badge variant="secondary" className="flex items-center gap-1">
+                                                <Wrench className="h-3 w-3" />
+                                                {process.usedParts?.reduce((acc, p) => acc + p.quantity, 0)}
+                                            </Badge>
+                                        )}
                                     </div>
-                                )}
-                                {stepIndex === 3 && ( // Authorization Step
-                                    <>
-                                    <p className='text-xs text-muted-foreground'>¿El cliente aprueba la reparación?</p>
-                                    <div className='flex gap-2'>
-                                        <Button size="sm" variant="outline" className='bg-green-100 dark:bg-green-900/50 border-green-400 text-green-700 dark:text-green-300 hover:bg-green-200' onClick={() => handleAuthorization(process.id, true)}>
-                                            <CheckCircle className='mr-2 h-4 w-4'/> Sí, Acepta
-                                        </Button>
-                                        <Button size="sm" variant="outline" className='bg-red-100 dark:bg-red-900/50 border-red-400 text-red-700 dark:text-red-300 hover:bg-red-200' onClick={() => handleAuthorization(process.id, false)}>
-                                            <XCircle className='mr-2 h-4 w-4'/> No, Rechaza
-                                        </Button>
-                                    </div>
-                                    </>
-                                )}
-                                {stepIndex !== 2 && stepIndex !== 3 && stepIndex !== 6 && (
-                                     <Button size="sm" onClick={() => handleCompleteStep(process.id, process.currentStep)}>
-                                        Completar Paso <ChevronRight className="ml-2 h-4 w-4" />
-                                     </Button>
-                                )}
-                                {stepIndex === 6 && ( // Terminado Step
-                                     <>
-                                        {finalizingProcess?.process.id !== process.id ? (
-                                            <>
-                                                <p className='text-xs text-muted-foreground'>Indica el estado final:</p>
-                                                <div className='flex gap-2'>
-                                                    <Button size="sm" variant="outline" onClick={() => handleFinishProcess(process, true)}>Reparado</Button>
-                                                    <Button size="sm" variant="outline" onClick={() => handleFinishProcess(process, false)}>No Reparado</Button>
-                                                </div>
-                                            </>
-                                        ) : (
-                                            <div className='space-y-3'>
-                                                <p className='text-xs text-muted-foreground'>
-                                                    Estado final: <span className='font-semibold'>{finalizingProcess.repaired ? 'Reparado' : 'No Reparado'}</span>. 
-                                                    Selecciona la ubicación de guardado.
-                                                </p>
-                                                <Select onValueChange={setFinalLocation}>
-                                                    <SelectTrigger>
-                                                        <SelectValue placeholder="Seleccionar ubicación..." />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {finishedDeviceLocations.map(loc => (
-                                                            <SelectItem key={loc} value={loc}>{loc}</SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                                <div className='flex gap-2'>
-                                                    <Button size="sm" onClick={handleConfirmFinish}>Confirmar</Button>
-                                                    <Button size="sm" variant="ghost" onClick={() => setFinalizingProcess(null)}>Cancelar</Button>
-                                                </div>
+
+                                    {isActive && process.status === 'active' && (
+                                        <div className='mt-2 space-y-2'>
+                                        {stepIndex === 2 && ( // Coste de Reparacion
+                                            <div className="flex gap-2 items-center">
+                                                <Button size="sm" onClick={() => handleCompleteStep(process.id, process.currentStep)}>
+                                                    Completar Paso <ChevronRight className="ml-2 h-4 w-4" />
+                                                </Button>
+                                                <Button size="icon" variant="outline" onClick={() => handleOpenPartsManager(process.id)}>
+                                                    <Settings2 className="h-4 w-4" />
+                                                </Button>
                                             </div>
                                         )}
-                                     </>
-                                )}
+                                        {stepIndex === 3 && ( // Authorization Step
+                                            <>
+                                            <p className='text-xs text-muted-foreground'>¿El cliente aprueba la reparación?</p>
+                                            <div className='flex gap-2'>
+                                                <Button size="sm" variant="outline" className='bg-green-100 dark:bg-green-900/50 border-green-400 text-green-700 dark:text-green-300 hover:bg-green-200' onClick={() => handleAuthorization(process.id, true)}>
+                                                    <CheckCircle className='mr-2 h-4 w-4'/> Sí, Acepta
+                                                </Button>
+                                                <Button size="sm" variant="outline" className='bg-red-100 dark:bg-red-900/50 border-red-400 text-red-700 dark:text-red-300 hover:bg-red-200' onClick={() => handleAuthorization(process.id, false)}>
+                                                    <XCircle className='mr-2 h-4 w-4'/> No, Rechaza
+                                                </Button>
+                                            </div>
+                                            </>
+                                        )}
+                                        {stepIndex !== 2 && stepIndex !== 3 && stepIndex !== 6 && (
+                                            <Button size="sm" onClick={() => handleCompleteStep(process.id, process.currentStep)}>
+                                                Completar Paso <ChevronRight className="ml-2 h-4 w-4" />
+                                            </Button>
+                                        )}
+                                        {stepIndex === 6 && ( // Terminado Step
+                                            <>
+                                                {finalizingProcess?.process.id !== process.id ? (
+                                                    <>
+                                                        <p className='text-xs text-muted-foreground'>Indica el estado final:</p>
+                                                        <div className='flex gap-2'>
+                                                            <Button size="sm" variant="outline" onClick={() => handleFinishProcess(process, true)}>Reparado</Button>
+                                                            <Button size="sm" variant="outline" onClick={() => handleFinishProcess(process, false)}>No Reparado</Button>
+                                                        </div>
+                                                    </>
+                                                ) : (
+                                                    <div className='space-y-3'>
+                                                        <p className='text-xs text-muted-foreground'>
+                                                            Estado final: <span className='font-semibold'>{finalizingProcess.repaired ? 'Reparado' : 'No Reparado'}</span>. 
+                                                            Selecciona la ubicación de guardado.
+                                                        </p>
+                                                        <Select onValueChange={setFinalLocation}>
+                                                            <SelectTrigger>
+                                                                <SelectValue placeholder="Seleccionar ubicación..." />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                {finishedDeviceLocations.map(loc => (
+                                                                    <SelectItem key={loc} value={loc}>{loc}</SelectItem>
+                                                                ))}
+                                                            </SelectContent>
+                                                        </Select>
+                                                        <div className='flex gap-2'>
+                                                            <Button size="sm" onClick={handleConfirmFinish}>Confirmar</Button>
+                                                            <Button size="sm" variant="ghost" onClick={() => setFinalizingProcess(null)}>Cancelar</Button>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </>
+                                        )}
+                                        </div>
+                                    )}
+                                    
+                                    {process.status !== 'active' && stepIndex === 6 && (
+                                        <div className='mt-2'>
+                                            <Badge variant={process.status === 'completed' ? 'secondary' : 'destructive'}>
+                                                {process.status === 'completed' ? `Finalizado: Reparado (${process.ticket.location})` : 'Finalizado: No Reparado/Rechazado'}
+                                            </Badge>
+                                        </div>
+                                    )}
                                 </div>
-                            )}
-                            
-                             {process.status !== 'active' && stepIndex === 6 && (
-                                <div className='mt-2'>
-                                    <Badge variant={process.status === 'completed' ? 'secondary' : 'destructive'}>
-                                        {process.status === 'completed' ? `Finalizado: Reparado (${process.ticket.location})` : 'Finalizado: No Reparado/Rechazado'}
-                                    </Badge>
-                                </div>
-                             )}
-                        </div>
-                    )
-                })}
-              </CardContent>
-            </Card>
-          ))}
-           {activeProcesses.length === 0 && (
-            <div className="w-full flex flex-col items-center justify-center h-full text-center text-muted-foreground">
-                <p className="font-semibold text-lg">No hay procesos activos.</p>
-                <p>Haz clic en "Nuevo Proceso" para comenzar.</p>
+                            )
+                        })}
+                    </CardContent>
+                    </Card>
+                ))}
+                {activeProcesses.length === 0 && (
+                    <div className="w-full flex flex-col items-center justify-center h-full text-center text-muted-foreground">
+                        <p className="font-semibold text-lg">No hay procesos activos.</p>
+                        <p>Haz clic en "Nuevo Proceso" para comenzar.</p>
+                    </div>
+                )}
+                </div>
+                <ScrollBar orientation="horizontal" />
+            </ScrollArea>
             </div>
-           )}
+            
+            {/* Recording Panel */}
+            <Card>
+                <CardHeader>
+                    <CardTitle className='flex items-center gap-2'><Video /> Sistema de Grabación</CardTitle>
+                    {selectedProcess ? (
+                        <CardDescription>Grabando proceso para Orden #{selectedProcess.id}: {selectedProcess.ticket.device}</CardDescription>
+                    ) : (
+                        <CardDescription>Selecciona un proceso activo para iniciar la grabación.</CardDescription>
+                    )}
+                </CardHeader>
+                <CardContent className="space-y-4">
+                   <div className='relative aspect-video bg-muted rounded-lg overflow-hidden'>
+                        <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted={isMuted} />
+                        {(!selectedProcess || hasCameraPermission === false) && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4">
+                                <VideoOff className="h-12 w-12 mb-4"/>
+                                <p className="text-center font-semibold">{!selectedProcess ? 'Ningún Proceso Seleccionado' : 'Cámara no disponible'}</p>
+                                <p className="text-center text-sm">{!selectedProcess ? 'Selecciona una orden de la izquierda.' : 'Revisa los permisos de tu navegador.'}</p>
+                            </div>
+                        )}
+                        {isRecording && (
+                            <div className="absolute top-4 left-4 flex items-center gap-2 bg-red-600 text-white px-3 py-1 rounded-md text-sm">
+                                <div className="w-2 h-2 rounded-full bg-white animate-pulse"></div>
+                                GRABANDO
+                            </div>
+                        )}
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="camera-select">Seleccionar Cámara</Label>
+                        <Select value={selectedCamera} onValueChange={handleCameraChange} disabled={cameras.length === 0 || isRecording || !selectedProcess}>
+                            <SelectTrigger id="camera-select">
+                                <SelectValue placeholder="Seleccionar cámara..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {cameras.map(camera => (
+                                <SelectItem key={camera.deviceId} value={camera.deviceId}>
+                                    <div className="flex items-center gap-2">
+                                        <Camera className="h-4 w-4" />
+                                        {camera.label || `Cámara ${cameras.indexOf(camera) + 1}`}
+                                    </div>
+                                </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                     <div className="flex justify-center items-center gap-4">
+                        <Button onClick={() => setIsMuted(!isMuted)} variant="outline" size="icon" disabled={!selectedProcess}>
+                            {isMuted ? <MicOff /> : <Mic />}
+                        </Button>
+
+                        {!isRecording ? (
+                            <Button onClick={startRecording} disabled={!hasCameraPermission || !selectedProcess}>
+                                <Play className="mr-2" /> Iniciar Grabación
+                            </Button>
+                        ) : (
+                        <>
+                            <Button onClick={togglePauseResume} variant="secondary">
+                                {isPaused ? <Play className="mr-2" /> : <Pause className="mr-2" />}
+                                {isPaused ? 'Reanudar' : 'Pausar'}
+                            </Button>
+                            <Button onClick={stopRecording} variant="destructive">
+                                <StopCircle className="mr-2" /> Detener
+                            </Button>
+                        </>
+                        )}
+                    </div>
+                     <Separator />
+                     <div>
+                         <h3 className="font-semibold mb-2">Grabación Finalizada</h3>
+                        {recordedVideoUrl ? (
+                            <div className='space-y-4'>
+                                <video src={recordedVideoUrl} controls className="w-full aspect-video rounded-lg" />
+                                <Button asChild>
+                                    <a href={recordedVideoUrl} download={`reparacion_orden_${selectedProcess?.id || 'video'}.webm`}>
+                                        <Download className="mr-2" />
+                                        Descargar Video
+                                    </a>
+                                </Button>
+                            </div>
+                        ) : (
+                            <div className="aspect-video bg-muted/50 rounded-lg flex items-center justify-center text-muted-foreground">
+                                <p>El video grabado aparecerá aquí.</p>
+                            </div>
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
         </div>
-        <ScrollBar orientation="horizontal" />
-      </ScrollArea>
+
     </div>
   );
 }
-
 
     

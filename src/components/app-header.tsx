@@ -29,7 +29,6 @@ const navItems = [
     { href: "/repairs", label: "Reparaciones" },
     { href: "/products", label: "Productos" },
     { href: "/pos", label: "Punto de Venta" },
-    { href: "/recording", label: "Grabación" },
     { href: "/reports", label: "Informes" },
     { href: "/settings", label: "Ajustes" },
   ];
@@ -143,3 +142,5 @@ export default function AppHeader() {
     </header>
   );
 }
+
+    
