@@ -17,7 +17,7 @@ import {
   AvatarImage,
 } from "@/components/ui/avatar";
 import { Button } from "./ui/button";
-import { User, Settings, LogOut, Smartphone, Menu, Video } from "lucide-react";
+import { User, Settings, LogOut, Smartphone, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import { useContext } from "react";
@@ -40,10 +40,10 @@ export default function AppHeader() {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
-      <nav className="hidden flex-col gap-6 text-xl font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-base lg:gap-6">
+      <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-base lg:gap-6">
         <Link
           href="/"
-          className="flex items-center gap-2 text-lg font-semibold md:text-base"
+          className="flex items-center gap-2 text-lg font-semibold"
         >
           {workshopInfo.logo ? (
             <img src={workshopInfo.logo} alt="Logo" className="h-7 w-7 object-contain" />
@@ -93,7 +93,7 @@ export default function AppHeader() {
                 key={item.label}
                 href={item.href}
                 className={cn(
-                  "hover:text-foreground",
+                  "hover:text-foreground text-lg",
                   pathname === item.href
                     ? "text-foreground"
                     : "text-muted-foreground"

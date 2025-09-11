@@ -201,7 +201,7 @@ export function ManagePartsDialog({ isOpen, onOpenChange, processId }: ManagePar
                  <h3 className="font-semibold flex items-center gap-2"><PackagePlus className="h-5 w-5 text-green-500"/> Usar Repuestos del Stock</h3>
                  <div className="flex items-center gap-2">
                      <Input value={partIdSearch} onChange={e => setPartIdSearch(e.target.value)} placeholder="Buscar por ID de producto..." />
-                     <Button size="icon" onClick={handleSearchProduct}><Search className="h-4 w-4"/></Button>
+                     <Button size="icon" variant="outline" onClick={handleSearchProduct}><Search className="h-4 w-4"/></Button>
                      <Button size="icon" variant="outline" onClick={() => setIsBrowseStockOpen(true)}><List className="h-4 w-4"/></Button>
                  </div>
                  {foundProduct && (
