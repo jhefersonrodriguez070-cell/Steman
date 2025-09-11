@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -39,7 +40,7 @@ export default function AppHeader() {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
-      <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
+      <nav className="hidden flex-col gap-6 text-xl font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-base lg:gap-6">
         <Link
           href="/"
           className="flex items-center gap-2 text-lg font-semibold md:text-base"
@@ -56,7 +57,7 @@ export default function AppHeader() {
             key={item.label}
             href={item.href}
             className={cn(
-              "transition-colors hover:text-foreground",
+              "transition-colors hover:text-foreground text-base",
               pathname === item.href
                 ? "text-foreground"
                 : "text-muted-foreground"
@@ -75,7 +76,7 @@ export default function AppHeader() {
           </Button>
         </SheetTrigger>
         <SheetContent side="left">
-          <nav className="grid gap-6 text-lg font-medium">
+          <nav className="grid gap-6 text-xl font-medium">
             <Link
               href="#"
               className="flex items-center gap-2 text-lg font-semibold"
