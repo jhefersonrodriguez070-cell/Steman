@@ -17,7 +17,7 @@ import {
   AvatarImage,
 } from "@/components/ui/avatar";
 import { Button } from "./ui/button";
-import { User, Settings, LogOut, Smartphone, Menu } from "lucide-react";
+import { User, Settings, LogOut, Smartphone, Menu, Video } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import { useContext } from "react";
@@ -29,6 +29,7 @@ const navItems = [
     { href: "/repairs", label: "Reparaciones" },
     { href: "/products", label: "Productos" },
     { href: "/pos", label: "Punto de Venta" },
+    { href: "/recording", label: "Grabación" },
     { href: "/reports", label: "Informes" },
     { href: "/settings", label: "Ajustes" },
   ];

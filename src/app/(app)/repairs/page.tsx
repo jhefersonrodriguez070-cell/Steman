@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { RepairTicket } from "@/lib/data";
-import { Search, PlusCircle, MoreHorizontal, Trash2, ShieldCheck, ShieldAlert, Copy, Truck } from "lucide-react";
+import { Search, PlusCircle, MoreHorizontal, Trash2, ShieldCheck, ShieldAlert, Copy, Truck, Video } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -54,6 +54,7 @@ import { ManageWarrantyDialog } from "./_components/manage-warranty-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { PickupDialog } from "./_components/pickup-dialog";
 import { formatDate } from "@/lib/utils";
+import Link from "next/link";
 
 export default function RepairsPage() {
   const { tickets, addTicket, updateTicket, deleteTicket, recordWarrantyCost } = useContext(RepairsContext);
@@ -312,6 +313,12 @@ export default function RepairsPage() {
                         <DropdownMenuItem onClick={() => handlePickup(ticket)} disabled={ticket.status === 'Entregado'}>
                             <Truck className="mr-2 h-4 w-4" />
                             Registrar Recogida
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href={`/recording?orderId=${ticket.id}`}>
+                                <Video className="mr-2 h-4 w-4" />
+                                Grabar Proceso
+                            </Link>
                         </DropdownMenuItem>
                         {ticket.paymentStatus === 'GARANTIA' && (
                             <DropdownMenuItem onClick={() => handleManageWarranty(ticket)} className="text-amber-600 focus:text-amber-700">
