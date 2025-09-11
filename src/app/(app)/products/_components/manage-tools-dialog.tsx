@@ -16,7 +16,16 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { CurrencyContext } from "@/context/currency-context";
 import { PlusCircle, Trash2 } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToolsContext, Tool, toolTypes, initialTools } from "@/context/tools-context";
 import { formatDate } from "@/lib/utils";
@@ -37,6 +46,7 @@ export function ManageToolsDialog({ isOpen, onOpenChange }: ManageToolsDialogPro
   const [cost, setCost] = useState("");
   const [purchaseDate, setPurchaseDate] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [toolToDelete, setToolToDelete] = useState<Tool | null>(null);
 
   const handleAddTool = () => {
     const costValue = parseFloat(cost);
@@ -68,8 +78,22 @@ export function ManageToolsDialog({ isOpen, onOpenChange }: ManageToolsDialogPro
     setPurchaseDate("");
     setQuantity(1);
   };
+  
+  const confirmDeleteTool = (tool: Tool) => {
+    setToolToDelete(tool);
+  }
+
+  const handleDeleteTool = () => {
+    if (toolToDelete) {
+      removeTool(toolToDelete.id);
+      toast({ title: "Eliminado", description: `"${toolToDelete.name}" ha sido eliminado.` });
+      setToolToDelete(null);
+    }
+  }
+
 
   return (
+    <>
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl">
         <DialogHeader>
@@ -134,7 +158,7 @@ export function ManageToolsDialog({ isOpen, onOpenChange }: ManageToolsDialogPro
                                 <div className="flex items-center gap-3">
                                     <Badge variant="outline">x{tool.quantity}</Badge>
                                     <span className="font-semibold">{currencySymbol}{tool.cost.toFixed(2)}</span>
-                                     <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => removeTool(tool.id)}>
+                                     <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => confirmDeleteTool(tool)}>
                                         <Trash2 className="h-4 w-4 text-destructive" />
                                     </Button>
                                 </div>
@@ -148,5 +172,22 @@ export function ManageToolsDialog({ isOpen, onOpenChange }: ManageToolsDialogPro
         </div>
       </DialogContent>
     </Dialog>
+
+    <AlertDialog open={!!toolToDelete} onOpenChange={(open) => !open && setToolToDelete(null)}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>¿Estás seguro de eliminar este equipo?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Esta acción no se puede deshacer. Esto eliminará permanentemente
+                    <span className="font-bold"> {toolToDelete?.name}</span> de tu lista de equipos.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setToolToDelete(null)}>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteTool}>Eliminar</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }
