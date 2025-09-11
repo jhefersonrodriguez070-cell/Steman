@@ -9,23 +9,23 @@ import { WorkflowProvider } from "@/context/workflow-context";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <SettingsProvider>
-      <WorkshopProvider>
-        <CurrencyProvider>
-          <RepairsProvider>
-            <ProductsProvider>
-              <WorkflowProvider>
-                <div className="flex min-h-screen w-full flex-col bg-background">
-                  <AppHeader />
-                  <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-                    {children}
-                  </main>
-                </div>
-              </WorkflowProvider>
-            </ProductsProvider>
-          </RepairsProvider>
-        </CurrencyProvider>
-      </WorkshopProvider>
-    </SettingsProvider>
+    <ProductsProvider>
+      <SettingsProvider>
+        <WorkshopProvider>
+          <CurrencyProvider>
+            <RepairsProvider>
+                <WorkflowProvider>
+                  <div className="flex min-h-screen w-full flex-col bg-background">
+                    <AppHeader />
+                    <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+                      {children}
+                    </main>
+                  </div>
+                </WorkflowProvider>
+            </RepairsProvider>
+          </CurrencyProvider>
+        </WorkshopProvider>
+      </SettingsProvider>
+    </ProductsProvider>
   );
 }

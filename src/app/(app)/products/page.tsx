@@ -14,7 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, PlusCircle, Copy } from "lucide-react";
+import { Search, PlusCircle, Copy, AlertTriangle } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -30,6 +30,7 @@ import { BarcodeDialog } from "./_components/barcode-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { productCategories } from "@/lib/data";
 import { cn } from "@/lib/utils";
+import { LowStockDialog } from "./_components/low-stock-dialog";
 
 export default function ProductsPage() {
   const { currencySymbol } = useContext(CurrencyContext);
@@ -37,6 +38,7 @@ export default function ProductsPage() {
   const [isNewProductDialogOpen, setIsNewProductDialogOpen] = useState(false);
   const [isViewProductDialogOpen, setIsViewProductDialogOpen] = useState(false);
   const [isBarcodeDialogOpen, setIsBarcodeDialogOpen] = useState(false);
+  const [isLowStockDialogOpen, setIsLowStockDialogOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -56,6 +58,11 @@ export default function ProductsPage() {
         );
       });
   }, [products, searchTerm, selectedCategory]);
+  
+  const lowStockProducts = useMemo(() => {
+    return products.filter(p => p.stock <= 10);
+  }, [products]);
+
 
   const getStockBadgeVariant = (stock: number): "destructive" | "secondary" | "default" => {
     if (stock === 0) return "destructive";
@@ -95,7 +102,11 @@ export default function ProductsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-           <Button onClick={() => setIsBarcodeDialogOpen(true)}>
+           <Button variant="outline" onClick={() => setIsLowStockDialogOpen(true)}>
+                <AlertTriangle className="mr-2 h-4 w-4" />
+                Stock Bajo ({lowStockProducts.length})
+            </Button>
+           <Button variant="outline" onClick={() => setIsBarcodeDialogOpen(true)}>
                 Código de barras
             </Button>
            <Button onClick={() => setIsNewProductDialogOpen(true)}>
@@ -190,8 +201,11 @@ export default function ProductsPage() {
         onOpenChange={setIsBarcodeDialogOpen}
         products={products}
       />
+      <LowStockDialog
+        isOpen={isLowStockDialogOpen}
+        onOpenChange={setIsLowStockDialogOpen}
+        products={lowStockProducts}
+      />
     </div>
   );
 }
-
-

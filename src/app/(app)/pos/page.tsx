@@ -16,11 +16,12 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { ProductsContext, Product } from "@/context/products-context";
-import { Search, PlusCircle, MinusCircle, X, Percent, Receipt } from "lucide-react";
+import { Search, PlusCircle, MinusCircle, X, Percent, Receipt, FileText } from "lucide-react";
 import { CurrencyContext } from "@/context/currency-context";
 import { SettingsContext } from "@/context/settings-context";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
+import { SaleInvoiceDialog } from "./_components/sale-invoice-dialog";
 
 type CartItem = {
   product: Product;
@@ -33,6 +34,7 @@ export default function PosPage() {
   const { products, deductStock } = useContext(ProductsContext);
   const { addSale, enableTax, taxPercentage, enableDiscount } = useContext(SettingsContext);
   const { toast } = useToast();
+  const [isInvoiceDialogOpen, setIsInvoiceDialogOpen] = useState(false);
 
   const addToCart = (product: Product) => {
     if (product.stock <= 0) {
@@ -113,6 +115,7 @@ export default function PosPage() {
   }
 
   return (
+    <>
     <div className="flex flex-col gap-4 h-[calc(100vh-8rem)]">
         <div className="flex-shrink-0">
           <h1 className="font-headline text-3xl font-bold">Punto de Venta</h1>
@@ -229,13 +232,30 @@ export default function PosPage() {
                         <span>{currencySymbol}{total.toFixed(2)}</span>
                     </div>
                 </div>
-                <Button size="lg" className="w-full" disabled={cart.length === 0} onClick={handleFinalizeSale}>
-                    <Receipt className="mr-2 h-4 w-4" />
-                    Finalizar Venta
-                </Button>
+                <div className="w-full grid grid-cols-2 gap-2">
+                    <Button size="lg" disabled={cart.length === 0} onClick={() => setIsInvoiceDialogOpen(true)} variant="outline">
+                        <FileText className="mr-2 h-4 w-4" />
+                        Factura
+                    </Button>
+                    <Button size="lg" disabled={cart.length === 0} onClick={handleFinalizeSale}>
+                        <Receipt className="mr-2 h-4 w-4" />
+                        Finalizar
+                    </Button>
+                </div>
             </CardFooter>
         </Card>
         </div>
     </div>
+    <SaleInvoiceDialog 
+        isOpen={isInvoiceDialogOpen}
+        onOpenChange={setIsInvoiceDialogOpen}
+        cart={cart}
+        subtotal={subtotal}
+        tax={tax}
+        total={total}
+        taxPercentage={taxPercentage}
+        enableTax={enableTax}
+    />
+    </>
   );
 }

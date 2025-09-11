@@ -1,8 +1,9 @@
 
 "use client";
 
-import React, { createContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useState, useEffect, ReactNode, useContext } from 'react';
 import { initialTechnicians } from '@/lib/data';
+import { ProductsContext } from './products-context';
 
 export type PaymentCommitment = {
   id: string;
@@ -46,6 +47,7 @@ interface SettingsContextType {
   setTaxPercentage: React.Dispatch<React.SetStateAction<number>>;
   enableDiscount: boolean;
   setEnableDiscount: React.Dispatch<React.SetStateAction<boolean>>;
+  getProductCategory: (productId: string) => string | undefined;
 }
 
 export const SettingsContext = createContext<SettingsContextType>({
@@ -68,6 +70,7 @@ export const SettingsContext = createContext<SettingsContextType>({
   setTaxPercentage: () => {},
   enableDiscount: true,
   setEnableDiscount: () => {},
+  getProductCategory: () => undefined,
 });
 
 interface SettingsProviderProps {
@@ -84,6 +87,7 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
   const [enableTax, setEnableTax] = useState<boolean>(true);
   const [taxPercentage, setTaxPercentage] = useState<number>(7);
   const [enableDiscount, setEnableDiscount] = useState<boolean>(true);
+  const { products } = useContext(ProductsContext);
 
 
   useEffect(() => {
@@ -162,6 +166,12 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
   const addSale = (sale: Sale) => {
     setSales(prev => [...prev, sale]);
   }
+  
+  const getProductCategory = (productId: string) => {
+    const product = products.find(p => p.id === productId);
+    return product?.category;
+  }
+
 
   return (
     <SettingsContext.Provider value={{ 
@@ -173,7 +183,8 @@ export const SettingsProvider = ({ children }: SettingsProviderProps) => {
         sales, addSale,
         enableTax, setEnableTax,
         taxPercentage, setTaxPercentage,
-        enableDiscount, setEnableDiscount
+        enableDiscount, setEnableDiscount,
+        getProductCategory
     }}>
       {children}
     </SettingsContext.Provider>
