@@ -20,6 +20,7 @@ import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToolsContext, Tool, toolTypes, initialTools } from "@/context/tools-context";
 import { formatDate } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
 interface ManageToolsDialogProps {
   isOpen: boolean;
@@ -35,10 +36,11 @@ export function ManageToolsDialog({ isOpen, onOpenChange }: ManageToolsDialogPro
   const [type, setType] = useState("");
   const [cost, setCost] = useState("");
   const [purchaseDate, setPurchaseDate] = useState("");
+  const [quantity, setQuantity] = useState(1);
 
   const handleAddTool = () => {
     const costValue = parseFloat(cost);
-    if (!name.trim() || !type || isNaN(costValue) || !purchaseDate) {
+    if (!name.trim() || !type || isNaN(costValue) || !purchaseDate || quantity <= 0) {
       toast({
         title: "Error",
         description: "Por favor, completa todos los campos requeridos.",
@@ -53,6 +55,7 @@ export function ManageToolsDialog({ isOpen, onOpenChange }: ManageToolsDialogPro
       type: type as any,
       cost: costValue,
       purchaseDate,
+      quantity,
     };
 
     addTool(newTool);
@@ -63,6 +66,7 @@ export function ManageToolsDialog({ isOpen, onOpenChange }: ManageToolsDialogPro
     setType("");
     setCost("");
     setPurchaseDate("");
+    setQuantity(1);
   };
 
   return (
@@ -101,9 +105,15 @@ export function ManageToolsDialog({ isOpen, onOpenChange }: ManageToolsDialogPro
                         <Input id="tool-cost" type="number" value={cost} onChange={e => setCost(e.target.value)} placeholder="Ej: 150.00" />
                     </div>
                 </div>
-                <div className="space-y-2">
-                    <Label htmlFor="tool-purchase-date">Fecha de Compra</Label>
-                    <Input id="tool-purchase-date" type="date" value={purchaseDate} onChange={e => setPurchaseDate(e.target.value)} />
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="tool-purchase-date">Fecha de Compra</Label>
+                        <Input id="tool-purchase-date" type="date" value={purchaseDate} onChange={e => setPurchaseDate(e.target.value)} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="tool-quantity">Cantidad</Label>
+                        <Input id="tool-quantity" type="number" value={quantity} onChange={e => setQuantity(parseInt(e.target.value) || 1)} min="1" />
+                    </div>
                 </div>
                 <Button onClick={handleAddTool} className="w-full">
                     <PlusCircle className="mr-2 h-4 w-4" /> Añadir Equipo
@@ -122,6 +132,7 @@ export function ManageToolsDialog({ isOpen, onOpenChange }: ManageToolsDialogPro
                                     <p className="text-xs text-muted-foreground">{tool.type} - Comprado: {formatDate(tool.purchaseDate)}</p>
                                 </div>
                                 <div className="flex items-center gap-3">
+                                    <Badge variant="outline">x{tool.quantity}</Badge>
                                     <span className="font-semibold">{currencySymbol}{tool.cost.toFixed(2)}</span>
                                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => removeTool(tool.id)}>
                                         <Trash2 className="h-4 w-4 text-destructive" />

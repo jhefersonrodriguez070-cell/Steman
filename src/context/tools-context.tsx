@@ -13,12 +13,13 @@ export type Tool = {
   type: ToolType;
   cost: number;
   purchaseDate: string; // ISO date string
+  quantity: number;
 };
 
 export const initialTools: Tool[] = [
-    { id: 'tool-1', name: 'Estación de Calor Baku 858D', type: 'Máquina', cost: 150.50, purchaseDate: '2023-01-15' },
-    { id: 'tool-2', name: 'Destornillador Phillips #00', type: 'Herramienta', cost: 12.00, purchaseDate: '2023-05-20' },
-    { id: 'tool-3', name: 'Alcohol Isopropílico (1L)', type: 'Consumible', cost: 8.75, purchaseDate: '2024-06-10' },
+    { id: 'tool-1', name: 'Estación de Calor Baku 858D', type: 'Máquina', cost: 150.50, purchaseDate: '2023-01-15', quantity: 1 },
+    { id: 'tool-2', name: 'Destornillador Phillips #00', type: 'Herramienta', cost: 12.00, purchaseDate: '2023-05-20', quantity: 3 },
+    { id: 'tool-3', name: 'Alcohol Isopropílico (1L)', type: 'Consumible', cost: 8.75, purchaseDate: '2024-06-10', quantity: 5 },
 ];
 
 interface ToolsContextType {
