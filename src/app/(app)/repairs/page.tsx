@@ -161,12 +161,21 @@ export default function RepairsPage() {
   }, [tickets]);
 
   const filteredTickets = useMemo(() => {
-    if (filterMonth === 'all') {
-      return tickets;
-    }
-    return tickets.filter(ticket => {
-        const date = new Date(ticket.createdAt);
-        return !isNaN(date.getTime()) && date.getUTCMonth().toString() === filterMonth;
+    const filtered = (filterMonth === 'all')
+      ? tickets
+      : tickets.filter(ticket => {
+          const date = new Date(ticket.createdAt);
+          return !isNaN(date.getTime()) && date.getUTCMonth().toString() === filterMonth;
+        });
+
+    return filtered.sort((a, b) => {
+      const aCompleted = a.status === 'Completado';
+      const bCompleted = b.status === 'Completado';
+
+      if (aCompleted && !bCompleted) return 1;
+      if (!aCompleted && bCompleted) return -1;
+      
+      return 0; // Keep original order for same-status items
     });
   }, [tickets, filterMonth]);
 
