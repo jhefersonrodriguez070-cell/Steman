@@ -299,6 +299,7 @@ export default function WorkflowPage() {
 
 
   return (
+    <TooltipProvider>
     <div className="flex h-[calc(100vh-8rem)]">
       <div className="flex-1 flex flex-col gap-4">
         <div className="flex-shrink-0 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
@@ -438,10 +439,28 @@ export default function WorkflowPage() {
                                     {stepIndex + 1}. {step}
                                     </p>
                                     {stepIndex === 2 && hasUsedParts && (
-                                        <Badge variant="secondary" className="flex items-center gap-1">
-                                            <Wrench className="h-3 w-3" />
-                                            {process.usedParts?.reduce((acc, p) => acc + p.quantity, 0)}
-                                        </Badge>
+                                        <Tooltip>
+                                            <TooltipTrigger>
+                                                <Badge variant="secondary" className="flex items-center gap-1 cursor-pointer">
+                                                    <Wrench className="h-3 w-3" />
+                                                    {process.usedParts?.reduce((acc, p) => acc + p.quantity, 0)}
+                                                </Badge>
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                                <div className="p-2 space-y-2">
+                                                    <h4 className="font-semibold">Refacciones Usadas</h4>
+                                                    <ul className="list-disc pl-4 text-xs space-y-1">
+                                                        {process.usedParts?.map(part => (
+                                                            <li key={part.productId}>
+                                                                {part.productName} (x{part.quantity})
+                                                                <br/>
+                                                                <span className="text-muted-foreground">ID: {part.productId}</span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                            </TooltipContent>
+                                        </Tooltip>
                                     )}
                                 </div>
 
@@ -539,31 +558,29 @@ export default function WorkflowPage() {
       
       {/* Sidebar for tools */}
       <aside className='flex flex-col items-center gap-4 p-2 border-l bg-background'>
-          <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button variant={isRecordingPanelOpen ? "secondary" : "outline"} size="icon" onClick={() => togglePanel('recording')} className="relative">
-                        <Video />
-                        {isRecording && (
-                            <span className='absolute top-1 right-1 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-background animate-pulse' />
-                        )}
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent side="left">
-                    <p>Sistema de Grabación</p>
-                </TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button variant={isAddProcessPanelOpen ? "secondary" : "outline"} size="icon" onClick={() => togglePanel('addProcess')}>
-                        <ClipboardList />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent side="left">
-                    <p>Añadir desde Pendientes</p>
-                </TooltipContent>
-              </Tooltip>
-          </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+                <Button variant={isRecordingPanelOpen ? "secondary" : "outline"} size="icon" onClick={() => togglePanel('recording')} className="relative">
+                    <Video />
+                    {isRecording && (
+                        <span className='absolute top-1 right-1 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-background animate-pulse' />
+                    )}
+                </Button>
+            </TooltipTrigger>
+            <TooltipContent side="left">
+                <p>Sistema de Grabación</p>
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+                <Button variant={isAddProcessPanelOpen ? "secondary" : "outline"} size="icon" onClick={() => togglePanel('addProcess')}>
+                    <ClipboardList />
+                </Button>
+            </TooltipTrigger>
+            <TooltipContent side="left">
+                <p>Añadir desde Pendientes</p>
+            </TooltipContent>
+          </Tooltip>
       </aside>
 
       {/* Side Panels */}
@@ -704,5 +721,6 @@ export default function WorkflowPage() {
       </div>
 
     </div>
+    </TooltipProvider>
   );
 }
