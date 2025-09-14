@@ -48,7 +48,7 @@ export default function PosPage() {
       }
       setBarcodeSearch("");
     }
-  }, [barcodeSearch]);
+  }, [barcodeSearch, getProductById]);
 
 
   const addToCart = (product: Product) => {
@@ -156,7 +156,7 @@ export default function PosPage() {
                 </div>
                  <form onSubmit={handleBarcodeSubmit} className="relative w-72">
                     <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input name="barcode" placeholder="Escanear código de barras..." className="pl-10" />
+                    <Input name="barcode" placeholder="Escanear código de barras..." className="pl-10" value={barcodeSearch} onChange={(e) => setBarcodeSearch(e.target.value)} />
                 </form>
             </div>
             <ScrollArea className="flex-1 rounded-md border">
@@ -290,4 +290,3 @@ export default function PosPage() {
   );
 }
 
-    
