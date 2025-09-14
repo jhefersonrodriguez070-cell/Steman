@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
 import Image from "next/image";
 import {
   Card,
@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { ProductsContext, Product } from "@/context/products-context";
-import { Search, PlusCircle, MinusCircle, X, Percent, Receipt, FileText } from "lucide-react";
+import { Search, PlusCircle, MinusCircle, X, Percent, Receipt, FileText, Barcode } from "lucide-react";
 import { CurrencyContext } from "@/context/currency-context";
 import { SettingsContext } from "@/context/settings-context";
 import { useToast } from "@/hooks/use-toast";
@@ -31,10 +31,25 @@ type CartItem = {
 export default function PosPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const { currencySymbol } = useContext(CurrencyContext);
-  const { products, deductStock } = useContext(ProductsContext);
+  const { products, deductStock, getProductById } = useContext(ProductsContext);
   const { addSale, enableTax, taxPercentage, enableDiscount } = useContext(SettingsContext);
   const { toast } = useToast();
   const [isInvoiceDialogOpen, setIsInvoiceDialogOpen] = useState(false);
+  const [barcodeSearch, setBarcodeSearch] = useState("");
+
+  useEffect(() => {
+    if (barcodeSearch) {
+      const product = getProductById(barcodeSearch);
+      if (product) {
+        addToCart(product);
+        toast({ title: "Añadido", description: `${product.name} añadido al carrito.` });
+      } else {
+        toast({ title: "No encontrado", description: "No se encontró ningún producto con ese ID.", variant: "destructive" });
+      }
+      setBarcodeSearch("");
+    }
+  }, [barcodeSearch]);
+
 
   const addToCart = (product: Product) => {
     if (product.stock <= 0) {
@@ -114,6 +129,15 @@ export default function PosPage() {
     }
   }
 
+  const handleBarcodeSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const code = formData.get('barcode') as string;
+    if (code) {
+        setBarcodeSearch(code);
+    }
+  }
+
   return (
     <>
     <div className="flex flex-col gap-4 h-[calc(100vh-8rem)]">
@@ -125,9 +149,15 @@ export default function PosPage() {
         </div>
         <div className="grid flex-1 grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2 flex flex-col gap-4">
-            <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Buscar repuesto..." className="pl-10" />
+            <div className="flex items-center gap-4">
+                <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input placeholder="Buscar repuesto por nombre..." className="pl-10" />
+                </div>
+                 <form onSubmit={handleBarcodeSubmit} className="relative w-72">
+                    <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input name="barcode" placeholder="Escanear código de barras..." className="pl-10" />
+                </form>
             </div>
             <ScrollArea className="flex-1 rounded-md border">
             <div className="grid grid-cols-2 gap-4 p-4 md:grid-cols-3 lg:grid-cols-4">
@@ -259,3 +289,5 @@ export default function PosPage() {
     </>
   );
 }
+
+    
