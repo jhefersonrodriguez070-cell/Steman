@@ -6,8 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { PlusCircle, X, ChevronRight, CheckCircle, XCircle, ListTodo, Play, Pause, Timer, PackageSearch, Settings2, Wrench, Video, Mic, MicOff, VideoOff, StopCircle, Download, Camera } from 'lucide-react';
+import { PlusCircle, X, ChevronRight, CheckCircle, XCircle, ListTodo, Play, Pause, Timer, PackageSearch, Settings2, Wrench, Video, Mic, MicOff, VideoOff, StopCircle, Download, Camera, ClipboardList } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { RepairsContext } from '@/context/repairs-context';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -46,12 +45,10 @@ const processSteps = [
 
 export default function WorkflowPage() {
   const { activeProcesses, pausedProcesses, addProcess, removeProcess, pauseProcess, resumeProcess, advanceStep, updateProcessStatus, updateProcessLocation } = useContext(WorkflowContext);
-  const { getTicketById, updateTicket } = useContext(RepairsContext);
+  const { tickets, getTicketById, updateTicket } = useContext(RepairsContext);
   const { workflowProcessLimit } = useContext(SettingsContext);
   const { addRecording } = useContext(RecordingContext);
 
-  const [newOrderId, setNewOrderId] = useState('');
-  const [isNewProcessDialogOpen, setIsNewProcessDialogOpen] = useState(false);
   const [isPausedListOpen, setIsPausedListOpen] = useState(false);
   const [processToPause, setProcessToPause] = useState<string | null>(null);
   const [pauseReason, setPauseReason] = useState<"Falta de tiempo" | "Pendiente por repuesto">("Falta de tiempo");
@@ -63,6 +60,8 @@ export default function WorkflowPage() {
 
   // UI State
   const [isRecordingPanelOpen, setIsRecordingPanelOpen] = useState(false);
+  const [isAddProcessPanelOpen, setIsAddProcessPanelOpen] = useState(false);
+
 
   // Recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -79,19 +78,15 @@ export default function WorkflowPage() {
   const streamRef = useRef<MediaStream | null>(null);
 
   const { toast } = useToast();
+  
+  const pendingTickets = tickets.filter(ticket => 
+    !activeProcesses.some(p => p.id === ticket.id) &&
+    !pausedProcesses.some(p => p.id === ticket.id)
+  );
 
-  const handleAddProcess = () => {
+  const handleAddProcess = (ticket: RepairTicket) => {
     if (activeProcesses.length >= workflowProcessLimit) {
       toast({ title: "Límite Alcanzado", description: `No puedes tener más de ${workflowProcessLimit} procesos activos.`, variant: "destructive"});
-      return;
-    }
-    if (!newOrderId.trim()) {
-      toast({ title: "Error", description: "El ID de la orden no puede estar vacío.", variant: "destructive" });
-      return;
-    }
-    const ticket = getTicketById(newOrderId.trim());
-    if (!ticket) {
-      toast({ title: "Error", description: "No se encontró ninguna orden con ese ID.", variant: "destructive" });
       return;
     }
     if (activeProcesses.some(p => p.id === ticket.id) || pausedProcesses.some(p => p.id === ticket.id)) {
@@ -99,8 +94,7 @@ export default function WorkflowPage() {
         return;
     }
     addProcess(ticket);
-    setNewOrderId('');
-    setIsNewProcessDialogOpen(false);
+    toast({ title: 'Proceso Añadido', description: `La orden #${ticket.id} se ha añadido al flujo de trabajo.` });
   };
 
   const handlePauseProcess = () => {
@@ -175,6 +169,16 @@ export default function WorkflowPage() {
       return;
     }
     setSelectedProcess(process);
+  }
+
+  const togglePanel = (panel: 'recording' | 'addProcess') => {
+    if (panel === 'recording') {
+        setIsRecordingPanelOpen(prev => !prev);
+        setIsAddProcessPanelOpen(false);
+    } else if (panel === 'addProcess') {
+        setIsAddProcessPanelOpen(prev => !prev);
+        setIsRecordingPanelOpen(false);
+    }
   }
 
 
@@ -305,20 +309,19 @@ export default function WorkflowPage() {
             </p>
           </div>
           <div className='flex items-center gap-2'>
-              <Dialog open={isPausedListOpen} onOpenChange={setIsPausedListOpen}>
-                  <DialogTrigger asChild>
-                      <Button variant="outline">
-                          <ListTodo className="mr-2 h-4 w-4" />
-                          Ver Pendientes ({pausedProcesses.length})
-                      </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-lg">
-                      <DialogHeader>
-                          <DialogTitle>Reparaciones en Pausa</DialogTitle>
-                          <DialogDescription>
+              <Button variant="outline" onClick={() => setIsPausedListOpen(true)}>
+                  <ListTodo className="mr-2 h-4 w-4" />
+                  Ver Pendientes ({pausedProcesses.length})
+              </Button>
+
+              <AlertDialog open={isPausedListOpen} onOpenChange={setIsPausedListOpen}>
+                  <AlertDialogContent className="max-w-lg">
+                      <AlertDialogHeader>
+                          <AlertDialogTitle>Reparaciones en Pausa</AlertDialogTitle>
+                          <AlertDialogDescription>
                             Procesos que están pendientes por falta de tiempo o repuestos.
-                          </DialogDescription>
-                      </DialogHeader>
+                          </AlertDialogDescription>
+                      </AlertDialogHeader>
                       <ScrollArea className='h-96'>
                           <div className='space-y-3 p-1'>
                               {pausedProcesses.length > 0 ? (
@@ -339,36 +342,8 @@ export default function WorkflowPage() {
                               ) : <p className='text-sm text-center text-muted-foreground py-8'>No hay reparaciones en pausa.</p>}
                           </div>
                       </ScrollArea>
-                  </DialogContent>
-              </Dialog>
-              <Dialog open={isNewProcessDialogOpen} onOpenChange={setIsNewProcessDialogOpen}>
-              <DialogTrigger asChild>
-                  <Button>
-                  <PlusCircle className="mr-2 h-4 w-4" />
-                  Nuevo Proceso
-                  </Button>
-              </DialogTrigger>
-              <DialogContent>
-                  <DialogHeader>
-                  <DialogTitle>Iniciar Nuevo Proceso de Reparación</DialogTitle>
-                  <DialogDescription>
-                      Introduce el ID de la orden para vincularla a un nuevo flujo de trabajo.
-                  </DialogDescription>
-                  </DialogHeader>
-                  <div className="py-4 space-y-2">
-                      <label htmlFor="orderId">ID de la Orden</label>
-                      <Input 
-                          id="orderId"
-                          placeholder="Ej: 58292"
-                          value={newOrderId}
-                          onChange={e => setNewOrderId(e.target.value)}
-                      />
-                  </div>
-                  <DialogFooter>
-                      <Button onClick={handleAddProcess}>Añadir al Flujo</Button>
-                  </DialogFooter>
-              </DialogContent>
-              </Dialog>
+                  </AlertDialogContent>
+              </AlertDialog>
           </div>
         </div>
 
@@ -550,7 +525,7 @@ export default function WorkflowPage() {
             {activeProcesses.length === 0 && (
                 <div className="w-full flex flex-col items-center justify-center h-full text-center text-muted-foreground">
                     <p className="font-semibold text-lg">No hay procesos activos.</p>
-                    <p>Haz clic en "Nuevo Proceso" para comenzar.</p>
+                    <p>Añade un proceso desde el panel de la derecha.</p>
                 </div>
             )}
             </div>
@@ -564,7 +539,7 @@ export default function WorkflowPage() {
           <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant={isRecordingPanelOpen ? "secondary" : "outline"} size="icon" onClick={() => setIsRecordingPanelOpen(prev => !prev)} className="relative">
+                    <Button variant={isRecordingPanelOpen ? "secondary" : "outline"} size="icon" onClick={() => togglePanel('recording')} className="relative">
                         <Video />
                         {isRecording && (
                             <span className='absolute top-1 right-1 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-background animate-pulse' />
@@ -575,106 +550,154 @@ export default function WorkflowPage() {
                     <p>Sistema de Grabación</p>
                 </TooltipContent>
               </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant={isAddProcessPanelOpen ? "secondary" : "outline"} size="icon" onClick={() => togglePanel('addProcess')}>
+                        <ClipboardList />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent side="left">
+                    <p>Añadir desde Pendientes</p>
+                </TooltipContent>
+              </Tooltip>
           </TooltipProvider>
       </aside>
 
-      {/* Recording Panel */}
+      {/* Side Panels */}
       <div className={cn(
         "transition-all duration-300 ease-in-out",
-        isRecordingPanelOpen ? 'w-[500px]' : 'w-0',
-        !isRecordingPanelOpen && 'opacity-0 hidden'
+        (isRecordingPanelOpen || isAddProcessPanelOpen) ? 'w-[500px]' : 'w-0',
+        !(isRecordingPanelOpen || isAddProcessPanelOpen) && 'opacity-0 hidden'
       )}>
-        <Card className="h-full">
-            <CardHeader>
-                <CardTitle className='flex items-center gap-2'><Video /> Sistema de Grabación</CardTitle>
-                {selectedProcess ? (
-                    <CardDescription>Grabando proceso para Orden #{selectedProcess.id}: {selectedProcess.ticket.device}</CardDescription>
-                ) : (
-                    <CardDescription>Selecciona un proceso activo para iniciar la grabación.</CardDescription>
-                )}
-            </CardHeader>
-            <CardContent className="space-y-4">
-                <div className='relative aspect-video bg-muted rounded-lg overflow-hidden'>
-                    <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted />
-                    {(!selectedProcess || hasCameraPermission === false) && (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4">
-                            <VideoOff className="h-12 w-12 mb-4"/>
-                            <p className="text-center font-semibold">{!selectedProcess ? 'Ningún Proceso Seleccionado' : 'Cámara no disponible'}</p>
-                            <p className="text-center text-sm">{!selectedProcess ? 'Selecciona una orden de la izquierda.' : 'Revisa los permisos de tu navegador.'}</p>
-                        </div>
+        {/* Recording Panel */}
+        {isRecordingPanelOpen && (
+            <Card className="h-full">
+                <CardHeader>
+                    <CardTitle className='flex items-center gap-2'><Video /> Sistema de Grabación</CardTitle>
+                    {selectedProcess ? (
+                        <CardDescription>Grabando proceso para Orden #{selectedProcess.id}: {selectedProcess.ticket.device}</CardDescription>
+                    ) : (
+                        <CardDescription>Selecciona un proceso activo para iniciar la grabación.</CardDescription>
                     )}
-                    {isRecording && (
-                        <div className="absolute top-4 left-4 flex items-center gap-2 bg-red-600 text-white px-3 py-1 rounded-md text-sm">
-                            <div className="w-2 h-2 rounded-full bg-white animate-pulse"></div>
-                            GRABANDO
-                        </div>
-                    )}
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="camera-select">Seleccionar Cámara</Label>
-                    <Select value={selectedCamera} onValueChange={handleCameraChange} disabled={cameras.length === 0 || isRecording || !selectedProcess}>
-                        <SelectTrigger id="camera-select">
-                            <SelectValue placeholder="Seleccionar cámara..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {cameras.map(camera => (
-                            <SelectItem key={camera.deviceId} value={camera.deviceId}>
-                                <div className="flex items-center gap-2">
-                                    <Camera className="h-4 w-4" />
-                                    {camera.label || `Cámara ${cameras.indexOf(camera) + 1}`}
-                                </div>
-                            </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-                <div className="flex justify-center items-center gap-4">
-                    <Button onClick={() => {
-                        if (videoRef.current) {
-                            videoRef.current.muted = !videoRef.current.muted;
-                            setIsMuted(videoRef.current.muted);
-                        }
-                    }} variant="outline" size="icon" disabled={!selectedProcess}>
-                        {isMuted ? <MicOff /> : <Mic />}
-                    </Button>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className='relative aspect-video bg-muted rounded-lg overflow-hidden'>
+                        <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted />
+                        {(!selectedProcess || hasCameraPermission === false) && (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white p-4">
+                                <VideoOff className="h-12 w-12 mb-4"/>
+                                <p className="text-center font-semibold">{!selectedProcess ? 'Ningún Proceso Seleccionado' : 'Cámara no disponible'}</p>
+                                <p className="text-center text-sm">{!selectedProcess ? 'Selecciona una orden de la izquierda.' : 'Revisa los permisos de tu navegador.'}</p>
+                            </div>
+                        )}
+                        {isRecording && (
+                            <div className="absolute top-4 left-4 flex items-center gap-2 bg-red-600 text-white px-3 py-1 rounded-md text-sm">
+                                <div className="w-2 h-2 rounded-full bg-white animate-pulse"></div>
+                                GRABANDO
+                            </div>
+                        )}
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="camera-select">Seleccionar Cámara</Label>
+                        <Select value={selectedCamera} onValueChange={handleCameraChange} disabled={cameras.length === 0 || isRecording || !selectedProcess}>
+                            <SelectTrigger id="camera-select">
+                                <SelectValue placeholder="Seleccionar cámara..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {cameras.map(camera => (
+                                <SelectItem key={camera.deviceId} value={camera.deviceId}>
+                                    <div className="flex items-center gap-2">
+                                        <Camera className="h-4 w-4" />
+                                        {camera.label || `Cámara ${cameras.indexOf(camera) + 1}`}
+                                    </div>
+                                </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="flex justify-center items-center gap-4">
+                        <Button onClick={() => {
+                            if (videoRef.current) {
+                                videoRef.current.muted = !videoRef.current.muted;
+                                setIsMuted(videoRef.current.muted);
+                            }
+                        }} variant="outline" size="icon" disabled={!selectedProcess}>
+                            {isMuted ? <MicOff /> : <Mic />}
+                        </Button>
 
-                    {!isRecording ? (
-                        <Button onClick={startRecording} disabled={!hasCameraPermission || !selectedProcess}>
-                            <Play className="mr-2" /> Iniciar Grabación
-                        </Button>
-                    ) : (
-                    <>
-                        <Button onClick={togglePauseResume} variant="secondary">
-                            {isPaused ? <Play className="mr-2" /> : <Pause className="mr-2" />}
-                            {isPaused ? 'Reanudar' : 'Pausar'}
-                        </Button>
-                        <Button onClick={stopRecording} variant="destructive">
-                            <StopCircle className="mr-2" /> Detener
-                        </Button>
-                    </>
-                    )}
-                </div>
-                <Separator />
-                <div>
-                    <h3 className="font-semibold mb-2">Grabación Finalizada</h3>
-                    {recordedVideoUrl ? (
-                        <div className='space-y-4'>
-                            <video src={recordedVideoUrl} controls className="w-full aspect-video rounded-lg" />
-                            <Button asChild>
-                                <a href={recordedVideoUrl} download={`reparacion_orden_${selectedProcess?.id || 'video'}.webm`}>
-                                    <Download className="mr-2" />
-                                    Descargar Video
-                                </a>
+                        {!isRecording ? (
+                            <Button onClick={startRecording} disabled={!hasCameraPermission || !selectedProcess}>
+                                <Play className="mr-2" /> Iniciar Grabación
                             </Button>
+                        ) : (
+                        <>
+                            <Button onClick={togglePauseResume} variant="secondary">
+                                {isPaused ? <Play className="mr-2" /> : <Pause className="mr-2" />}
+                                {isPaused ? 'Reanudar' : 'Pausar'}
+                            </Button>
+                            <Button onClick={stopRecording} variant="destructive">
+                                <StopCircle className="mr-2" /> Detener
+                            </Button>
+                        </>
+                        )}
+                    </div>
+                    <Separator />
+                    <div>
+                        <h3 className="font-semibold mb-2">Grabación Finalizada</h3>
+                        {recordedVideoUrl ? (
+                            <div className='space-y-4'>
+                                <video src={recordedVideoUrl} controls className="w-full aspect-video rounded-lg" />
+                                <Button asChild>
+                                    <a href={recordedVideoUrl} download={`reparacion_orden_${selectedProcess?.id || 'video'}.webm`}>
+                                        <Download className="mr-2" />
+                                        Descargar Video
+                                    </a>
+                                </Button>
+                            </div>
+                        ) : (
+                            <div className="aspect-video bg-muted/50 rounded-lg flex items-center justify-center text-muted-foreground">
+                                <p>El video grabado aparecerá aquí.</p>
+                            </div>
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
+        )}
+        {/* Add Process Panel */}
+        {isAddProcessPanelOpen && (
+             <Card className="h-full flex flex-col">
+                <CardHeader>
+                    <CardTitle className='flex items-center gap-2'><ClipboardList /> Órdenes Pendientes</CardTitle>
+                    <CardDescription>Selecciona una orden para añadirla al flujo de trabajo activo.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-1 p-0">
+                    <ScrollArea className="h-full">
+                        <div className="space-y-3 p-4">
+                            {pendingTickets.length > 0 ? (
+                                pendingTickets.map(ticket => (
+                                    <div key={ticket.id} className="flex items-center justify-between gap-4 p-3 rounded-md border">
+                                        <div>
+                                            <p className='font-semibold'>Orden #{ticket.id}</p>
+                                            <p className='text-sm text-muted-foreground'>{ticket.device}</p>
+                                            <p className='text-xs'>{ticket.customer}</p>
+                                        </div>
+                                        <Button size="sm" onClick={() => handleAddProcess(ticket)}>
+                                            <PlusCircle className="mr-2 h-4 w-4" />
+                                            Añadir
+                                        </Button>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="text-center text-muted-foreground py-16">
+                                    <p>¡Buen trabajo!</p>
+                                    <p>No hay órdenes pendientes.</p>
+                                </div>
+                            )}
                         </div>
-                    ) : (
-                        <div className="aspect-video bg-muted/50 rounded-lg flex items-center justify-center text-muted-foreground">
-                            <p>El video grabado aparecerá aquí.</p>
-                        </div>
-                    )}
-                </div>
-            </CardContent>
-        </Card>
+                    </ScrollArea>
+                </CardContent>
+            </Card>
+        )}
       </div>
 
     </div>
