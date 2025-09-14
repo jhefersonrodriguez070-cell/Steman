@@ -31,6 +31,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RecordingContext } from '@/context/recording-context';
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { ProductsContext } from '@/context/products-context';
+import { CurrencyContext } from '@/context/currency-context';
 
 const processSteps = [
   "Verificación de Accesorios",
@@ -48,6 +50,8 @@ export default function WorkflowPage() {
   const { tickets, getTicketById, updateTicket } = useContext(RepairsContext);
   const { workflowProcessLimit } = useContext(SettingsContext);
   const { addRecording } = useContext(RecordingContext);
+  const { getProductById } = useContext(ProductsContext);
+  const { currencySymbol } = useContext(CurrencyContext);
 
   const [isPausedListOpen, setIsPausedListOpen] = useState(false);
   const [processToPause, setProcessToPause] = useState<string | null>(null);
@@ -389,7 +393,17 @@ export default function WorkflowPage() {
             <h2 className='text-xl font-bold'>Procesos Activos</h2>
             <ScrollArea className="flex-1 w-full whitespace-nowrap">
             <div className="flex gap-6 pb-4">
-            {activeProcesses.map((process, index) => (
+            {activeProcesses.map((process, index) => {
+                const hasUsedParts = process.usedParts && process.usedParts.length > 0;
+                let usedPartsCost = 0;
+                if (hasUsedParts) {
+                    usedPartsCost = process.usedParts.reduce((acc, part) => {
+                        const product = getProductById(part.productId);
+                        return acc + (product ? product.price * part.quantity : 0);
+                    }, 0);
+                }
+
+                return (
                 <Card 
                 key={process.id} 
                 className={cn(
@@ -421,8 +435,7 @@ export default function WorkflowPage() {
                         const isCompleted = stepIndex < process.currentStep;
                         const isActive = stepIndex === process.currentStep;
                         const isPending = stepIndex > process.currentStep;
-                        const hasUsedParts = process.usedParts && process.usedParts.length > 0;
-
+                        
                         return (
                             <div key={stepIndex} className={cn(
                                 "p-3 rounded-md transition-all duration-300",
@@ -458,6 +471,11 @@ export default function WorkflowPage() {
                                                             </li>
                                                         ))}
                                                     </ul>
+                                                    <Separator />
+                                                    <div className="flex justify-between font-semibold text-xs">
+                                                        <span>Coste Total:</span>
+                                                        <span>{currencySymbol}{usedPartsCost.toFixed(2)}</span>
+                                                    </div>
                                                 </div>
                                             </TooltipContent>
                                         </Tooltip>
@@ -543,7 +561,7 @@ export default function WorkflowPage() {
                     })}
                 </CardContent>
                 </Card>
-            ))}
+            )})}
             {activeProcesses.length === 0 && (
                 <div className="w-full flex flex-col items-center justify-center h-full text-center text-muted-foreground">
                     <p className="font-semibold text-lg">No hay procesos activos.</p>
