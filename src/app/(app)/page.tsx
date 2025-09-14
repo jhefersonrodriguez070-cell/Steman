@@ -43,7 +43,7 @@ import { ViewProductDialog } from "@/app/(app)/products/_components/view-product
 
 export default function DashboardPage() {
     const { currencySymbol } = useContext(CurrencyContext);
-    const { tickets } = useContext(RepairsContext);
+    const { tickets, historicalTickets } = useContext(RepairsContext);
     const { 
       dailyGoal, 
       setDailyGoal,
@@ -68,13 +68,15 @@ export default function DashboardPage() {
 
 
     const { toast } = useToast();
+    
+    const allTickets = [...tickets, ...historicalTickets];
 
     const activeRepairs = tickets.filter(
         (t) => t.status === "En Progreso" || t.status === "En Revisión" || t.status === "En reparación"
     ).length;
     
     const today = new Date().toISOString().split('T')[0];
-    const todaysTickets = tickets.filter(t => {
+    const todaysTickets = allTickets.filter(t => {
       const ticketDate = new Date(t.createdAt).toISOString().split('T')[0];
       return ticketDate === today;
     });
@@ -86,7 +88,7 @@ export default function DashboardPage() {
         return acc;
     }, 0);
 
-    const totalRepairIncome = tickets.reduce((acc, ticket) => {
+    const totalRepairIncome = allTickets.reduce((acc, ticket) => {
         if(ticket.paymentStatus === 'PAGADO') return acc + ticket.repairCost;
         if(ticket.paymentStatus === 'ABONADO' && ticket.depositAmount) return acc + ticket.depositAmount;
         return acc;
@@ -94,7 +96,7 @@ export default function DashboardPage() {
 
     const totalSalesIncome = sales.reduce((acc, sale) => acc + sale.total, 0);
 
-    const totalWarrantyCosts = tickets.reduce((acc, ticket) => {
+    const totalWarrantyCosts = allTickets.reduce((acc, ticket) => {
         if (ticket.paymentStatus === 'GARANTIA' && ticket.warrantyCost) {
             return acc + ticket.warrantyCost;
         }
@@ -106,8 +108,8 @@ export default function DashboardPage() {
     const totalExpenses = totalWarrantyCosts + totalCommitmentExpenses;
     const netTotal = totalRepairIncome + totalSalesIncome - totalExpenses;
 
-    const repairIncomes = tickets.filter(t => t.paymentStatus === 'PAGADO' || t.paymentStatus === 'ABONADO');
-    const warrantyExpenses = tickets.filter(t => t.paymentStatus === 'GARANTIA' && t.warrantyCost && t.warrantyCost > 0);
+    const repairIncomes = allTickets.filter(t => t.paymentStatus === 'PAGADO' || t.paymentStatus === 'ABONADO');
+    const warrantyExpenses = allTickets.filter(t => t.paymentStatus === 'GARANTIA' && t.warrantyCost && t.warrantyCost > 0);
 
 
     const handleSaveGoal = () => {
@@ -136,13 +138,13 @@ export default function DashboardPage() {
         firstDayOfWeek.setHours(0,0,0,0);
         lastDayOfWeek.setHours(23,59,59,999);
 
-        const weeklyTickets = tickets.filter(ticket => {
+        const weeklyTickets = allTickets.filter(ticket => {
             const ticketDate = new Date(ticket.createdAt);
             return ticketDate >= firstDayOfWeek && ticketDate <= lastDayOfWeek;
         });
 
-        const completed = weeklyTickets.filter(t => t.status === 'Completado').length;
-        const pending = weeklyTickets.filter(t => t.status !== 'Completado' && t.status !== 'Cancelado').length;
+        const completed = weeklyTickets.filter(t => t.status === 'Completado' || t.status === 'Entregado').length;
+        const pending = weeklyTickets.filter(t => t.status !== 'Completado' && t.status !== 'Cancelado' && t.status !== 'Entregado').length;
         
         return { completed, pending };
     }
@@ -497,10 +499,8 @@ export default function DashboardPage() {
             isOpen={isViewProductDialogOpen}
             onOpenChange={setIsViewProductDialogOpen}
             product={selectedProduct}
-            onUpdate={updateProduct}
         />
         </div>
     );
 }
 
-    

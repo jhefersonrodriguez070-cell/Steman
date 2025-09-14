@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { RepairTicket } from "@/lib/data";
-import { Search, PlusCircle, MoreHorizontal, Trash2, ShieldCheck, ShieldAlert, Copy, Truck } from "lucide-react";
+import { Search, PlusCircle, MoreHorizontal, Trash2, ShieldCheck, ShieldAlert, Copy, Truck, Archive, History } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,9 +55,11 @@ import { useToast } from "@/hooks/use-toast";
 import { PickupDialog } from "./_components/pickup-dialog";
 import { formatDate } from "@/lib/utils";
 import Link from "next/link";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Separator } from "@/components/ui/separator";
 
 export default function RepairsPage() {
-  const { tickets, addTicket, updateTicket, deleteTicket, recordWarrantyCost } = useContext(RepairsContext);
+  const { tickets, addTicket, updateTicket, deleteTicket, recordWarrantyCost, historicalTickets, archiveDeliveredTickets } = useContext(RepairsContext);
   const [isNewOrderDialogOpen, setIsNewOrderDialogOpen] = useState(false);
   const [isViewOrderDialogOpen, setIsViewOrderDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -188,6 +190,10 @@ export default function RepairsPage() {
           </p>
         </div>
         <div className="flex gap-2">
+             <Button variant="outline" onClick={archiveDeliveredTickets}>
+                <Archive className="mr-2 h-4 w-4" />
+                Archivar Entregadas
+            </Button>
             <Button variant="outline" onClick={() => setIsWarrantyDialogOpen(true)}>
                 <ShieldCheck className="mr-2 h-4 w-4" />
                 Garantía
@@ -334,8 +340,58 @@ export default function RepairsPage() {
           </Table>
         </CardContent>
       </Card>
+      
+      <Separator className="my-8" />
+      
+      <Collapsible>
+        <CollapsibleTrigger asChild>
+            <Button variant="outline" className="w-full">
+                <History className="mr-2 h-4 w-4" />
+                Ver Registro Histórico ({historicalTickets.length} órdenes)
+            </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+             <Card className="mt-4">
+                <CardHeader>
+                    <h2 className="text-xl font-bold">Registro Histórico</h2>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                        <TableRow>
+                            <TableHead>Orden</TableHead>
+                            <TableHead>Cliente</TableHead>
+                            <TableHead>Dispositivo</TableHead>
+                            <TableHead>Estado</TableHead>
+                            <TableHead>Fecha Salida</TableHead>
+                            <TableHead>Coste</TableHead>
+                            <TableHead className="text-right">Acciones</TableHead>
+                        </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                        {historicalTickets.map((ticket) => (
+                            <TableRow key={ticket.id}>
+                            <TableCell className="font-medium">{ticket.id}</TableCell>
+                            <TableCell>{ticket.customer}</TableCell>
+                            <TableCell>{ticket.device}</TableCell>
+                            <TableCell>{getStatusBadge(ticket.status)}</TableCell>
+                            <TableCell>{ticket.departureDate ? formatDate(ticket.departureDate) : 'N/A'}</TableCell>
+                            <TableCell>{currencySymbol}{ticket.repairCost.toFixed(2)}</TableCell>
+                            <TableCell className="text-right">
+                                <Button variant="ghost" size="sm" onClick={() => handleViewDetails(ticket)}>Ver</Button>
+                            </TableCell>
+                            </TableRow>
+                        ))}
+                        </TableBody>
+                    </Table>
+                    {historicalTickets.length === 0 && (
+                        <p className="text-center text-muted-foreground py-8">El registro histórico está vacío.</p>
+                    )}
+                </CardContent>
+             </Card>
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   );
 }
 
-    

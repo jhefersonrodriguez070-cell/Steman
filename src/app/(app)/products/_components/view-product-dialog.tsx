@@ -10,7 +10,7 @@ import {
     DialogFooter,
   } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Product } from "@/context/products-context";
+import { Product, ProductsContext } from "@/context/products-context";
 import { CurrencyContext } from "@/context/currency-context";
 import React, { useContext, useEffect, useState } from "react";
 import Image from "next/image";
@@ -22,7 +22,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { productCategories } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/utils";
-import { SettingsContext } from "@/context/settings-context";
 
 
 interface ViewProductDialogProps {
@@ -33,7 +32,7 @@ interface ViewProductDialogProps {
 
 export function ViewProductDialog({ isOpen, onOpenChange, product }: ViewProductDialogProps) {
     const { currencySymbol } = useContext(CurrencyContext);
-    const { updateProduct } = useContext(SettingsContext);
+    const { updateProduct } = useContext(ProductsContext);
     const [isEditing, setIsEditing] = useState(false);
     const [editableProduct, setEditableProduct] = useState<Partial<Product>>({});
     const { toast } = useToast();
@@ -177,5 +176,3 @@ export function ViewProductDialog({ isOpen, onOpenChange, product }: ViewProduct
         </Dialog>
     )
 }
-
-    

@@ -45,7 +45,7 @@ export function WarrantyDialog({ isOpen, onOpenChange }: WarrantyDialogProps) {
 
   const handleApplyWarranty = () => {
     if (foundTicket) {
-      createWarrantyTicket(foundTicket);
+      createWarrantyTicket(foundTicket.id);
       toast({
         title: 'Garantía Aplicada',
         description: `Se ha creado una nueva orden de garantía para la orden #${foundTicket.id}.`,
