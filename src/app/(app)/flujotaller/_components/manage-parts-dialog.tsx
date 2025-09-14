@@ -18,6 +18,7 @@ import { CurrencyContext } from "@/context/currency-context";
 import { SettingsContext, Sale } from "@/context/settings-context";
 import { ProductsContext, Product } from "@/context/products-context";
 import { Separator } from "@/components/ui/separator";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Package, ShoppingCart, PlusCircle, Search, Trash2, List } from "lucide-react";
 import { BrowseStockDialog } from "./browse-stock-dialog";
 import { WorkflowContext } from "@/context/workflow-context";
@@ -304,3 +305,7 @@ export function ManagePartsDialog({ isOpen, onOpenChange, processId }: ManagePar
     </>
   );
 }
+
+    
+
+    
