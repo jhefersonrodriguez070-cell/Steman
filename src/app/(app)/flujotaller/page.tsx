@@ -342,6 +342,9 @@ export default function WorkflowPage() {
                               ) : <p className='text-sm text-center text-muted-foreground py-8'>No hay reparaciones en pausa.</p>}
                           </div>
                       </ScrollArea>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cerrar</AlertDialogCancel>
+                      </AlertDialogFooter>
                   </AlertDialogContent>
               </AlertDialog>
           </div>
@@ -703,5 +706,3 @@ export default function WorkflowPage() {
     </div>
   );
 }
-
-    
