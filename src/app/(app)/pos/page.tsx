@@ -37,20 +37,6 @@ export default function PosPage() {
   const [isInvoiceDialogOpen, setIsInvoiceDialogOpen] = useState(false);
   const [barcodeSearch, setBarcodeSearch] = useState("");
 
-  useEffect(() => {
-    if (barcodeSearch) {
-      const product = getProductById(barcodeSearch);
-      if (product) {
-        addToCart(product);
-        toast({ title: "Añadido", description: `${product.name} añadido al carrito.` });
-      } else {
-        toast({ title: "No encontrado", description: "No se encontró ningún producto con ese ID.", variant: "destructive" });
-      }
-      setBarcodeSearch("");
-    }
-  }, [barcodeSearch, getProductById]);
-
-
   const addToCart = (product: Product) => {
     if (product.stock <= 0) {
       toast({ title: "Sin Stock", description: "Este producto está agotado.", variant: "destructive" });
@@ -131,11 +117,16 @@ export default function PosPage() {
 
   const handleBarcodeSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const code = formData.get('barcode') as string;
-    if (code) {
-        setBarcodeSearch(code);
+    if (!barcodeSearch) return;
+
+    const product = getProductById(barcodeSearch);
+    if (product) {
+      addToCart(product);
+      toast({ title: "Añadido", description: `${product.name} añadido al carrito.` });
+    } else {
+      toast({ title: "No encontrado", description: "No se encontró ningún producto con ese ID.", variant: "destructive" });
     }
+    setBarcodeSearch("");
   }
 
   return (
@@ -290,3 +281,4 @@ export default function PosPage() {
   );
 }
 
+    
