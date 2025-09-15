@@ -542,7 +542,7 @@ export default function WorkflowPage() {
                                                         <Button size="sm" onClick={handleConfirmFinish}>Confirmar</Button>
                                                         <Button size="sm" variant="ghost" onClick={() => setFinalizingProcess(null)}>Cancelar</Button>
                                                     </div>
-                                                </>
+                                                </div>
                                             )}
                                         </>
                                     )}
