@@ -30,7 +30,6 @@ const navItems = [
     { href: "/products", label: "Productos" },
     { href: "/pos", label: "Punto de Venta" },
     { href: "/reports", label: "Informes" },
-    { href: "/settings", label: "Ajustes" },
   ];
 
 export default function AppHeader() {
@@ -102,6 +101,7 @@ export default function AppHeader() {
                 {item.label}
               </Link>
             ))}
+             <Link href="/settings" className="text-muted-foreground hover:text-foreground text-lg">Ajustes</Link>
           </nav>
         </SheetContent>
       </Sheet>
@@ -127,10 +127,12 @@ export default function AppHeader() {
               <User className="mr-2 h-4 w-4" />
               <span>Perfil</span>
             </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Settings className="mr-2 h-4 w-4" />
-              <span>Ajustes</span>
-            </DropdownMenuItem>
+            <Link href="/settings" passHref>
+                <DropdownMenuItem>
+                <Settings className="mr-2 h-4 w-4" />
+                <span>Ajustes</span>
+                </DropdownMenuItem>
+            </Link>
             <DropdownMenuSeparator />
             <DropdownMenuItem>
               <LogOut className="mr-2 h-4 w-4" />

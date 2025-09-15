@@ -453,7 +453,7 @@ export default function WorkflowPage() {
                                     </p>
                                     {stepIndex === 2 && hasUsedParts && (
                                         <Tooltip>
-                                            <TooltipTrigger>
+                                            <TooltipTrigger asChild>
                                                 <Badge variant="secondary" className="flex items-center gap-1 cursor-pointer">
                                                     <Wrench className="h-3 w-3" />
                                                     {process.usedParts?.reduce((acc, p) => acc + p.quantity, 0)}
@@ -542,7 +542,7 @@ export default function WorkflowPage() {
                                                         <Button size="sm" onClick={handleConfirmFinish}>Confirmar</Button>
                                                         <Button size="sm" variant="ghost" onClick={() => setFinalizingProcess(null)}>Cancelar</Button>
                                                     </div>
-                                                </div>
+                                                </>
                                             )}
                                         </>
                                     )}
@@ -742,3 +742,7 @@ export default function WorkflowPage() {
     </TooltipProvider>
   );
 }
+
+    
+
+    
